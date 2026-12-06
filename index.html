@@ -1488,8 +1488,20 @@
               <i></i>${esc(c.name)}
             </button>`).join('')}
           <button type="button" class="chip time ${hasTime ? 'on' : ''}" data-act="time">⏱ ${timeLabel(st)}</button>
-          ${isAdd ? `<button type="button" class="chip time ${st.repeat ? 'on' : ''}" data-act="repeat">🔁 ${st.repeat ? 'Mỗi ngày' : 'Lặp lại'}</button>` : ''}
+          ${isAdd ? `<button type="button" class="chip time ${st.repeat && st.repeat.length ? 'on' : ''}" data-act="repeat">🔁 ${st.repeat && st.repeat.length ? daysLabel(st.repeat) : 'Lặp lại'}</button>` : ''}
         </div>
+        ${isAdd && st.showRep ? `
+        <div class="time-box">
+          <div class="seg">
+            <button type="button" data-rep="none" class="${!st.repeat ? 'on' : ''}">Không</button>
+            <button type="button" data-rep="daily" class="${st.repeat && !st.repCustom ? 'on' : ''}">Mỗi ngày</button>
+            <button type="button" data-rep="custom" class="${st.repeat && st.repCustom ? 'on' : ''}">Chọn thứ</button>
+          </div>
+          ${st.repeat && st.repCustom ? `<div class="wd-chips">${WD_ORDER.map(d =>
+            `<button type="button" class="chip ${st.repeat.includes(d) ? 'on' : ''}" data-wd="${d}">${WD[d]}</button>`).join('')}</div>
+            <p class="hint">Chạm để chọn / bỏ từng thứ.</p>` : ''}
+          <button type="button" class="time-done" data-act="repdone">Xong</button>
+        </div>` : ''}
         ${st.showTime ? `
         <div class="time-box">
           <div class="seg">
@@ -1522,9 +1534,24 @@
       else if (b.dataset.act === 'time') {
         st.showTime = !st.showTime;
         if (st.showTime && st.mode === 'none') st.mode = 'range';
+        if (st.showTime) st.showRep = false;
       }
       else if (b.dataset.act === 'done') st.showTime = false;
-      else if (b.dataset.act === 'repeat') st.repeat = !st.repeat;
+      else if (b.dataset.act === 'repeat') {
+        st.showRep = !st.showRep;
+        if (st.showRep) { st.showTime = false; if (!st.repeat) { st.repeat = [0, 1, 2, 3, 4, 5, 6]; st.repCustom = false; } }
+      }
+      else if (b.dataset.act === 'repdone') st.showRep = false;
+      else if (b.dataset.rep) {
+        const r = b.dataset.rep;
+        if (r === 'none') { st.repeat = null; st.repCustom = false; }
+        if (r === 'daily') { st.repeat = [0, 1, 2, 3, 4, 5, 6]; st.repCustom = false; }
+        if (r === 'custom') { if (!st.repeat || st.repeat.length === 7) st.repeat = [1, 2, 3, 4, 5]; st.repCustom = true; }
+      }
+      else if (b.dataset.wd) {
+        const d = Number(b.dataset.wd);
+        st.repeat = st.repeat.includes(d) ? st.repeat.filter(x => x !== d) : [...st.repeat, d];
+      }
       else if (b.dataset.mode) st.mode = b.dataset.mode;
       else if (b.dataset.dur) st.duration = b.dataset.dur;
       render();
@@ -2284,7 +2311,7 @@
      7. THÊM VIỆC
      ========================================================= */
   // Việc mới chưa có nhóm; chạm vào việc để chọn nhóm (màu chữ)
-  const addState = { cat: null, mode: 'none', start: '', end: '', duration: '', showTime: false, repeat: false };
+  const addState = { cat: null, mode: 'none', start: '', end: '', duration: '', showTime: false, repeat: null, showRep: false, repCustom: false };
   const addFields = makeFields($('addFields'), addState, true, false, true);
 
   // Chạm chip không làm mất con trỏ khỏi ô nhập (đỡ phải bấm lại)
@@ -2304,10 +2331,24 @@
     if (quick.start) Object.assign(task, { start: quick.start, end: quick.end || null, duration: null });
     if (quick.duration) Object.assign(task, { start: null, end: null, duration: quick.duration });
 
-    // Bật 🔁 Lặp lại: tạo mẫu lặp mỗi ngày từ ngày đang xem
-    if (addState.repeat) {
-      task.habit = createHabit(task, [0, 1, 2, 3, 4, 5, 6], day).id;
-      addState.repeat = false;
+    // 🔁 Lặp lại: tạo mẫu lặp theo các thứ đã chọn, bắt đầu từ ngày của việc
+    const days = addState.repeat && addState.repeat.length ? [...addState.repeat] : null;
+    Object.assign(addState, { repeat: null, showRep: false, repCustom: false });
+    if (days) {
+      const h = createHabit(task, days, day);
+      if (days.includes(fromKey(day).getDay())) task.habit = h.id;
+      else {
+        // Ngày này không thuộc các thứ đã chọn -> chỉ tạo lịch lặp, việc bắt đầu từ lần lặp gần nhất
+        let first = shiftKey(day, 1);
+        while (!days.includes(fromKey(first).getDay())) first = shiftKey(first, 1);
+        if (ensureHabits(first)) saveData();
+        render();
+        addFields.render();
+        $('newTask').value = '';
+        renderPreview();
+        return toast(`🔁 Lặp ${daysLabel(days)} · bắt đầu ${dayLabel(first)}`,
+                     { label: 'Xem ›', fn: () => { span = 'day'; goTo(first); window.scrollTo(0, 0); } });
+      }
     }
 
     if (day === currentKey) setTasks([...getTasks(), task]);
