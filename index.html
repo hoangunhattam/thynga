@@ -48,7 +48,16 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  button { font: inherit; color: inherit; cursor: pointer; }
+  button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+
+  /* Việc vừa thêm: sáng lên rồi mờ dần để dễ thấy */
+  @keyframes justAdded {
+    0%   { background: color-mix(in srgb, var(--green) 28%, var(--card)); transform: translateY(-6px); opacity: .3; }
+    25%  { transform: none; opacity: 1; }
+    100% { background: var(--card); }
+  }
+  .item.new { animation: justAdded 1.4s ease-out; }
+  .tl-block.new, .tl-untimed button.new { animation: justAdded 1.4s ease-out; }
   input, textarea { font: inherit; color: var(--text); }
 
   .app {
@@ -58,23 +67,32 @@
   }
 
   /* ========== TIÊU ĐỀ ========== */
-  .brand {
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: .08em;
-    text-transform: uppercase;
-    color: var(--green);
+  header .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand img {
+    width: 42px; height: 42px; border-radius: 50%; flex-shrink: 0;
+    box-shadow: 0 2px 10px rgba(120, 70, 80, .15);
   }
-  header .row {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 10px;
-    margin: 4px 0 16px;
+  .brand span {
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    font-size: 20px; font-weight: 600; color: var(--green); line-height: 1.15;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .date { font-size: 21px; font-weight: 700; white-space: nowrap; }
-  .relative { font-size: 15px; color: var(--muted); }
   .tools { display: flex; gap: 6px; flex-shrink: 0; }
+  .tools .pill { height: 38px; border-color: transparent; background: color-mix(in srgb, var(--card) 80%, transparent);
+                 box-shadow: 0 1px 6px rgba(0, 0, 0, .06); }
+  .tools .icon-btn { width: 38px; }
+  .tools .icon-btn svg { width: 19px; height: 19px; color: var(--text); opacity: .8; }
+
+  .hero { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 16px 2px 16px; }
+  .hero-text { min-width: 0; }
+  .hero-main { font-size: 32px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+  .hero-sub { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 6px; font-size: 16px; color: var(--muted); }
+  .rel {
+    padding: 3px 11px; border-radius: 12px; font-size: 13px; font-weight: 700;
+    background: color-mix(in srgb, var(--green) 14%, var(--card)); color: var(--green);
+  }
+  .rel.is-now { background: var(--green); color: var(--on-accent); }
 
   .pill {
     position: relative;
@@ -244,7 +262,8 @@
   .tl-empty { padding: 18px 16px 8px; text-align: center; font-size: 14px; color: var(--muted); }
 
   /* Toast có nút bấm */
-  .toast.act { pointer-events: auto; display: flex; align-items: center; gap: 12px; }
+  .toast.act { pointer-events: auto; display: flex; align-items: center; gap: 14px; width: max-content; max-width: 94vw; }
+  .toast.act button { white-space: nowrap; flex-shrink: 0; }
   .toast button { border: none; background: none; color: var(--card); font-weight: 700; text-decoration: underline; font-size: 15px; }
 
   /* Sao lưu */
@@ -907,11 +926,16 @@
 <div class="app" id="planView">
 
   <header>
-    <div class="brand">Kế hoạch của Thy Nga</div>
-    <div class="row">
-      <div>
-        <div class="date" id="dateText"></div>
-        <div class="relative" id="relText"></div>
+    <div class="top">
+      <div class="brand">
+        <img src="icon-192.png" alt="" onerror="this.remove()">
+        <span>Kế hoạch của Thy Nga</span>
+      </div>
+    </div>
+    <div class="hero">
+      <div class="hero-text">
+        <div class="hero-main" id="dateMain"></div>
+        <div class="hero-sub"><span id="dateSub"></span><span class="rel" id="relText"></span></div>
       </div>
       <div class="tools">
         <label class="pill icon-btn" aria-label="Chọn ngày">
@@ -1620,7 +1644,7 @@
       const copied = canMove && nextList.some(x => x.copiedFrom === t.id);
       const cat = findCat(t.cat);
       const li = document.createElement('li');
-      li.className = 'item' + (t.completed ? ' done' : '');
+      li.className = 'item' + (t.completed ? ' done' : '') + (t.id === justAddedId ? ' new' : '');
       li.dataset.id = t.id;
       if (cat) li.style.setProperty('--c', cat.color);
       const meta = metaLine(t, cat);
@@ -1923,10 +1947,9 @@
     const today = todayKey();
 
     const d0 = fromKey(start), d6 = fromKey(keys[6]);
-    $('dateText').textContent = `${shortDay(start)} – ${shortDay(keys[6])}/${d6.getFullYear()}`;
     const w = Math.round((fromKey(start) - fromKey(weekStart(today))) / (7 * 86400000));
-    $('relText').textContent = w === 0 ? 'Tuần này' : w === -1 ? 'Tuần trước' : w === 1 ? 'Tuần sau' :
-                               w > 0 ? `${w} tuần nữa` : `${-w} tuần trước`;
+    setHead(`${shortDay(start)} – ${shortDay(keys[6])}`, `Năm ${d6.getFullYear()}`,
+            w === 0 ? 'Tuần này' : w === -1 ? 'Tuần trước' : w === 1 ? 'Tuần sau' : w > 0 ? `${w} tuần nữa` : `${-w} tuần trước`, w === 0);
     $('prevBtn').textContent = '‹ Tuần trước';
     $('nextBtn').textContent = 'Tuần sau ›';
     $('todayBtn').textContent = 'Tuần này';
@@ -1968,11 +1991,11 @@
     if (changed) saveData();
     const today = todayKey();
 
-    $('dateText').textContent = `Tháng ${d1.getMonth() + 1}, ${d1.getFullYear()}`;
+    const monthTitle = [`Tháng ${d1.getMonth() + 1}`, `Năm ${d1.getFullYear()}`];
     const t = fromKey(today);
     const m = (d1.getFullYear() - t.getFullYear()) * 12 + d1.getMonth() - t.getMonth();
-    $('relText').textContent = m === 0 ? 'Tháng này' : m === -1 ? 'Tháng trước' : m === 1 ? 'Tháng sau' :
-                               m > 0 ? `${m} tháng nữa` : `${-m} tháng trước`;
+    setHead(...monthTitle, m === 0 ? 'Tháng này' : m === -1 ? 'Tháng trước' : m === 1 ? 'Tháng sau' :
+                           m > 0 ? `${m} tháng nữa` : `${-m} tháng trước`, m === 0);
     $('prevBtn').textContent = '‹ Tháng trước';
     $('nextBtn').textContent = 'Tháng sau ›';
     $('todayBtn').textContent = 'Tháng này';
@@ -1999,7 +2022,18 @@
       </div>` + rangeSummary(inMonth);
   }
 
+  // Tiêu đề: dòng lớn (thứ / tuần / tháng), dòng nhỏ (ngày), nhãn tương đối
+  function setHead(main, sub, rel, isNow) {
+    $('dateMain').textContent = main;
+    $('dateSub').textContent = sub;
+    $('relText').textContent = rel;
+    $('relText').classList.toggle('is-now', isNow);
+  }
+
+  let justAddedId = null;   // việc vừa thêm (để làm sáng + cuộn tới)
+
   function render() {
+    statsCache.clear();
     document.querySelectorAll('#spanTabs button').forEach(b =>
       b.classList.toggle('on', b.dataset.span === span));
     $('dayView').hidden = span !== 'day';
@@ -2021,11 +2055,9 @@
     const d = fromKey(currentKey);
     $('todayBtn').textContent = 'Hôm nay';
 
-    $('dateText').textContent =
-      `${WEEKDAYS[d.getDay()]}, ${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
-    $('relText').textContent =
+    setHead(WEEKDAYS[d.getDay()], `${d.getDate()} tháng ${d.getMonth() + 1}, ${d.getFullYear()}`,
       diff === 0 ? 'Hôm nay' : diff === -1 ? 'Hôm qua' : diff === 1 ? 'Ngày mai' :
-      diff > 0 ? `${diff} ngày nữa` : `${-diff} ngày trước`;
+      diff > 0 ? `${diff} ngày nữa` : `${-diff} ngày trước`, diff === 0);
     $('datePicker').value = currentKey;
 
     $('prevBtn').textContent = diff === 0 ? '‹ Hôm qua' : '‹ Ngày trước';
@@ -2041,6 +2073,15 @@
     $('list').hidden = tlMode;
     if (tlMode) renderTimeline(tasks); else renderList(sorted);
     renderNow();
+    if (justAddedId) {
+      const el = $('dayView').querySelector(`[data-id="${justAddedId}"]`);
+      justAddedId = null;
+      if (el) requestAnimationFrame(() => {
+        const r = el.getBoundingClientRect();
+        const bottom = window.innerHeight - 90;          // chừa thanh đổi ngày ở đáy
+        if (r.bottom > bottom || r.top < 0) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
 
     // Tiến độ + tổng thời gian
     const done = tasks.filter(t => t.completed).length;
@@ -2108,7 +2149,7 @@
     el.innerHTML = `
       ${untimed.length ? `<div class="tl-untimed">Chưa xếp giờ:${untimed.map(t => {
         const c = findCat(t.cat);
-        return `<button type="button" data-id="${t.id}" class="${t.completed ? 'done' : ''}" ${c ? `style="--c:${c.color}"` : ''}>${esc(t.text)}</button>`;
+        return `<button type="button" data-id="${t.id}" class="${t.completed ? 'done' : ''} ${t.id === justAddedId ? 'new' : ''}" ${c ? `style="--c:${c.color}"` : ''}>${esc(t.text)}</button>`;
       }).join('')}</div>` : ''}
       <div class="tl-wrap">
         ${blocks.length ? '' : '<p class="tl-empty">Chưa có việc theo giờ. Gõ ví dụ: <b>8h-9h30 Soạn bài</b></p>'}
@@ -2119,7 +2160,7 @@
           ${blocks.map(x => {
             const c = findCat(x.t.cat);
             const time = x.soft ? `từ ${x.t.start}` : `${x.t.start}–${hhmm(x.e)}`;
-            return `<div class="tl-block ${x.t.completed ? 'done' : ''} ${x.soft ? 'soft' : ''} ${x.clash ? 'clash' : ''}" data-id="${x.t.id}"
+            return `<div class="tl-block ${x.t.id === justAddedId ? 'new' : ''} ${x.t.completed ? 'done' : ''} ${x.soft ? 'soft' : ''} ${x.clash ? 'clash' : ''}" data-id="${x.t.id}"
                       style="top:${x.s - from + 1}px;height:${Math.max(28, x.e - x.s - 2)}px;
                              left:calc(${L}px + (100% - ${L}px) * ${x.col} / ${x.n});width:calc((100% - ${L}px) / ${x.n} - 4px);
                              ${c ? `--c:${c.color}` : ''}">
@@ -2171,6 +2212,7 @@
      Việc chỉ có giờ bắt đầu: coi là "đến giờ" trong 30 phút đầu.
      Tự cập nhật mỗi 20 giây; khi tới giờ một việc mới → rung nhẹ + thông báo nhỏ. */
   let lastNowId = null;
+  const statsCache = new Map();
 
   function nowInfo() {
     if (currentKey !== todayKey()) return null;
@@ -2276,16 +2318,18 @@
   function toast(msg, action) {
     const el = $('toast');
     el.textContent = msg;
-    el.classList.toggle('act', !!action);
-    if (action) {
+    const acts = action ? [].concat(action) : [];
+    el.classList.toggle('act', acts.length > 0);
+    acts.forEach(a => {
       const b = document.createElement('button');
-      b.textContent = action.label;
-      b.onclick = () => { el.classList.remove('show', 'act'); action.fn(); };
+      b.textContent = a.label;
+      b.onmousedown = e => e.preventDefault();      // giữ bàn phím
+      b.onclick = () => { clearTimeout(toastTimer); el.classList.remove('show', 'act'); a.fn(); };
       el.appendChild(b);
-    }
+    });
     el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show', 'act'), action ? 3500 : 1800);
+    toastTimer = setTimeout(() => el.classList.remove('show', 'act'), acts.length ? 5000 : 1800);
   }
 
   $('spanTabs').addEventListener('click', e => {
@@ -2314,6 +2358,9 @@
   const addState = { cat: null, mode: 'none', start: '', end: '', duration: '', showTime: false, repeat: null, showRep: false, repCustom: false };
   const addFields = makeFields($('addFields'), addState, true, false, true);
 
+  // Bấm ＋ không làm ô nhập mất con trỏ -> bàn phím không đóng rồi mở lại (đỡ giật)
+  $('addForm').querySelector('button').addEventListener('mousedown', e => e.preventDefault());
+
   // Chạm chip không làm mất con trỏ khỏi ô nhập (đỡ phải bấm lại)
   $('addFields').addEventListener('mousedown', e => {
     if (e.target.closest('button')) e.preventDefault();
@@ -2334,30 +2381,43 @@
     // 🔁 Lặp lại: tạo mẫu lặp theo các thứ đã chọn, bắt đầu từ ngày của việc
     const days = addState.repeat && addState.repeat.length ? [...addState.repeat] : null;
     Object.assign(addState, { repeat: null, showRep: false, repCustom: false });
+    let first = null;   // ngày đầu tiên của việc lặp nếu ngày đang thêm không thuộc các thứ đã chọn
     if (days) {
       const h = createHabit(task, days, day);
-      if (days.includes(fromKey(day).getDay())) task.habit = h.id;
-      else {
-        // Ngày này không thuộc các thứ đã chọn -> chỉ tạo lịch lặp, việc bắt đầu từ lần lặp gần nhất
-        let first = shiftKey(day, 1);
+      if (days.includes(fromKey(day).getDay())) {
+        task.habit = h.id;
+        if (day === currentKey) setTimeout(() => toast(`🔁 Đã thêm · lặp ${daysLabel(days)}`), 50);
+      } else {
+        first = shiftKey(day, 1);
         while (!days.includes(fromKey(first).getDay())) first = shiftKey(first, 1);
         if (ensureHabits(first)) saveData();
         render();
-        addFields.render();
-        $('newTask').value = '';
-        renderPreview();
-        return toast(`🔁 Lặp ${daysLabel(days)} · bắt đầu ${dayLabel(first)}`,
-                     { label: 'Xem ›', fn: () => { span = 'day'; goTo(first); window.scrollTo(0, 0); } });
+        const go = first;
+        toast(`🔁 Lặp ${daysLabel(days)} · bắt đầu ${dayLabel(go)}`,
+              { label: 'Xem ›', fn: () => { span = 'day'; goTo(go); window.scrollTo(0, 0); } });
       }
     }
 
-    if (day === currentKey) setTasks([...getTasks(), task]);
+    if (first) { /* đã tạo lịch lặp, không thêm vào ngày đang xem */ }
+    else if (day === currentKey) { justAddedId = task.id; setTasks([...getTasks(), task]); }
     else {
       ensureHabits(day);
       data[day] = [...(data[day] || []).filter(t => !(task.habit && t.habit === task.habit)), task];
       saveData();
       render();
-      toast(`Đã thêm vào ${dayLabel(day)}`, { label: 'Xem ›', fn: () => { span = 'day'; goTo(day); window.scrollTo(0, 0); } });
+      // Lỡ bị hiểu nhầm là ngày (vd. "hoa mai", "đề 1/2") -> bấm "Để hôm nay" là đưa về ngày đang xem, giữ nguyên chữ
+      const here = currentKey;
+      toast(`📅 Đã thêm vào ${dayLabel(day)}`, [
+        { label: 'Để ở đây', fn: () => {
+            const kept = (data[day] || []).filter(t => t.id !== task.id);
+            if (kept.length) data[day] = kept; else delete data[day];
+            const q = parseQuick(raw);
+            justAddedId = task.id;
+            data[here] = [...(data[here] || []), { ...task, text: q.text, habit: undefined }];
+            saveData(); render();
+          } },
+        { label: 'Xem ›', fn: () => { span = 'day'; goTo(day); window.scrollTo(0, 0); } }
+      ]);
     }
 
     // Việc tiếp theo bắt đầu từ giờ kết thúc của việc này
@@ -3075,6 +3135,12 @@
   }
 
   function habitStats(h) {
+    if (statsCache.has(h.id)) return statsCache.get(h.id);
+    const r = calcHabitStats(h);
+    statsCache.set(h.id, r);
+    return r;
+  }
+  function calcHabitStats(h) {
     const today = todayKey();
     const end = h.until && h.until < today ? h.until : today;
     const month = monthKey(today, 0);
