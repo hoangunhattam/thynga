@@ -184,7 +184,79 @@
   .dur .chip { height: 34px; }
   .hint { margin-top: 10px; font-size: 13px; color: var(--muted); }
 
-  /* ========== CHUYỂN CHẾ ĐỘ XEM ========== */
+  /* ========== CHUYỂN CHẾ ĐỘ XEM: Danh sách / Dòng thời gian ========== */
+  .view-tabs { margin: 0 0 12px; }
+
+  /* Xem trước ngày/giờ khi gõ nhanh */
+  .qp { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .qp span {
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 32px; padding: 0 6px 0 12px; border-radius: 16px;
+    background: color-mix(in srgb, var(--green) 14%, var(--card)); color: var(--green);
+    font-size: 14px; font-weight: 600;
+  }
+  .qp button { width: 26px; height: 26px; border: none; border-radius: 50%; background: none; color: var(--green); font-size: 16px; }
+  .qp .off { background: var(--seg); color: var(--muted); text-decoration: line-through; }
+
+  /* Dòng thời gian */
+  .tl-untimed { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; font-size: 13px; color: var(--muted); }
+  .tl-untimed button {
+    height: 32px; padding: 0 12px; border-radius: 16px;
+    border: 1.5px solid var(--line); background: var(--card);
+    color: var(--c, var(--text)); font-size: 14px; max-width: 100%;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .tl-untimed button.done { opacity: .45; text-decoration: line-through; }
+  .tl-wrap { background: var(--card); box-shadow: var(--shadow); border-radius: 18px; padding: 10px 10px 10px 0; }
+  .tl { position: relative; }
+  .tl-hour { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid var(--line); }
+  .tl-hour span { position: absolute; left: 0; top: -8px; width: 46px; text-align: right; padding-right: 6px;
+                  font-size: 11px; color: var(--muted); background: var(--card); }
+  .tl-block {
+    position: absolute; overflow: hidden;
+    padding: 3px 6px 3px 30px; border-radius: 8px;
+    background: color-mix(in srgb, var(--c, var(--green)) 16%, var(--card));
+    border-left: 4px solid var(--c, var(--green));
+    font-size: 14px; line-height: 1.25; cursor: pointer;
+  }
+  .tl-block b { display: block; font-weight: 600; color: var(--c, var(--text)); word-break: break-word; }
+  .tl-block small { font-size: 12px; color: var(--muted); }
+  .tl-block.soft { border-left-style: dashed; background: color-mix(in srgb, var(--c, var(--green)) 8%, var(--card)); }
+  .tl-block.done { opacity: .5; }
+  .tl-block.done b { text-decoration: line-through; }
+  .tl-block.clash { box-shadow: inset 0 0 0 1.5px var(--danger); }
+  .tl-ck {
+    position: absolute; left: 2px; top: 2px; width: 26px; height: 26px;
+    display: grid; place-items: center; border: none; background: none;
+  }
+  .tl-ck span { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--line2); background: var(--card);
+                display: grid; place-items: center; color: var(--on-accent); }
+  .tl-ck svg { width: 10px; height: 10px; opacity: 0; }
+  .tl-block.done .tl-ck span { background: var(--green); border-color: var(--green); }
+  .tl-block.done .tl-ck svg { opacity: 1; }
+  .tl-gap {
+    position: absolute; left: 52px; right: 4px;
+    border: 1.5px dashed var(--line2); border-radius: 8px; background: none;
+    color: var(--muted); font-size: 12px;
+  }
+  .tl-now { position: absolute; left: 40px; right: 0; height: 0; border-top: 2px solid var(--danger); z-index: 2; pointer-events: none; }
+  .tl-now::before { content: ''; position: absolute; left: -4px; top: -5px; width: 8px; height: 8px; border-radius: 50%; background: var(--danger); }
+  .tl-empty { padding: 18px 16px 8px; text-align: center; font-size: 14px; color: var(--muted); }
+
+  /* Toast có nút bấm */
+  .toast.act { pointer-events: auto; display: flex; align-items: center; gap: 12px; }
+  .toast button { border: none; background: none; color: var(--card); font-weight: 700; text-decoration: underline; font-size: 15px; }
+
+  /* Sao lưu */
+  .bk-btns { display: flex; gap: 8px; margin-top: 10px; }
+  .bk-btns > * {
+    flex: 1; height: 48px; position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    border: 1.5px solid var(--green); border-radius: 12px;
+    background: none; color: var(--green); font-weight: 600; font-size: 15px; cursor: pointer;
+  }
+  .bk-btns > button { background: var(--green); color: var(--on-accent); }
+  .bk-btns input[type=file] { position: absolute; inset: 0; opacity: 0; font-size: 16px; }
 
   /* ========== DANH SÁCH ========== */
   .list {
@@ -716,6 +788,115 @@
   }
   .plan-banner span { color: var(--green); font-weight: 600; flex-shrink: 0; }
 
+  /* ========== HỘP CHỌN KHI XOÁ VIỆC NHIỀU NGÀY ========== */
+  .choices { display: flex; flex-direction: column; gap: 8px; }
+  .choices button {
+    min-height: 52px;
+    padding: 8px 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--card);
+    font-weight: 600;
+    text-align: left;
+  }
+  .choices button small { display: block; font-weight: 400; font-size: 13px; color: var(--muted); }
+  .choices button.danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, var(--card)); }
+  .choices button.cancel { text-align: center; color: var(--muted); }
+  .series-row { margin-top: 12px; }
+
+  /* ========== THẺ "ĐANG LÀM / TIẾP THEO" (theo giờ đã lên lịch) ========== */
+  .now {
+    --c: var(--green);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 12px;
+    padding: 10px 8px 10px 14px;
+    background: var(--card);
+    box-shadow: var(--shadow);
+    border-radius: 16px;
+    border-left: 5px solid var(--c);
+  }
+  .now-main { flex: 1; min-width: 0; cursor: pointer; }
+  .now-main small { display: block; font-size: 12px; font-weight: 700; letter-spacing: .04em; color: var(--c); }
+  .now-main b { display: block; font-size: 17px; word-break: break-word; }
+  .now-main span { font-size: 13px; color: var(--muted); }
+  .now-bar { height: 4px; margin-top: 6px; background: var(--line); border-radius: 2px; overflow: hidden; }
+  .now-bar i { display: block; height: 100%; background: var(--c); }
+  .now-done {
+    width: 46px; height: 46px; flex-shrink: 0;
+    border: 2px solid var(--c); border-radius: 50%;
+    background: none; color: var(--c); font-size: 20px; font-weight: 700;
+  }
+  .now-next { margin: -4px 4px 12px; font-size: 14px; color: var(--muted); }
+  .now-next b { color: var(--text); font-weight: 600; }
+
+  /* ========== TẬP TRUNG (POMODORO) ========== */
+  .focus {
+    --c: var(--green);
+    position: fixed; inset: 0; z-index: 40;
+    background: color-mix(in srgb, var(--c) 12%, var(--bg2));
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));
+    text-align: center;
+  }
+  .f-label { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--c); }
+  .f-task { font-size: 21px; font-weight: 700; margin: 6px 0 18px; max-width: 440px; word-break: break-word; }
+  .f-ring { position: relative; width: 240px; height: 240px; margin-bottom: 22px; }
+  .f-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .f-ring circle { fill: none; stroke-width: 10; }
+  .f-ring .bg { stroke: color-mix(in srgb, var(--c) 18%, var(--card)); }
+  .f-ring .fg { stroke: var(--c); stroke-linecap: round; transition: stroke-dashoffset .5s linear; }
+  .f-time { position: absolute; inset: 0; display: grid; place-items: center;
+            font-size: 54px; font-weight: 300; font-variant-numeric: tabular-nums; }
+  .f-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; width: 100%; max-width: 420px; }
+  .f-btns button {
+    flex: 1 1 40%; height: 52px; border-radius: 14px;
+    border: 1.5px solid var(--c); background: var(--card); color: var(--c);
+    font-weight: 600; font-size: 16px;
+  }
+  .f-btns button.main { background: var(--c); color: #fff; flex-basis: 100%; }
+  .f-btns button.ghost { border-color: transparent; background: none; color: var(--muted); flex-basis: 100%; height: 44px; }
+  .f-lens { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 22px; }
+  .f-lens .chip { --c: inherit; height: 44px; padding: 0 16px; font-size: 16px; }
+  .f-lens .chip.on { border-color: var(--c); color: var(--c); background: color-mix(in srgb, var(--c) 14%, var(--card)); }
+  .f-lens input { width: 88px; height: 44px; padding: 0 10px; font-size: 16px; text-align: center;
+                  border: 1.5px solid var(--line); border-radius: 22px; background: var(--card); }
+  .f-sub { color: var(--muted); font-size: 15px; margin: -10px 0 20px; }
+  .f-big { font-size: 46px; margin-bottom: 6px; }
+  .focus-pill {
+    position: fixed; top: calc(10px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+    z-index: 15; max-width: 86%; height: 40px; padding: 0 16px; border-radius: 20px;
+    border: none; background: var(--text); color: var(--card); font-size: 15px; font-weight: 600;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 4px 14px rgba(0,0,0,.18);
+  }
+  .now .now-focus { border-style: dashed; font-size: 18px; }
+  .focus-btn {
+    width: 100%; height: 48px; margin-top: 16px;
+    border: 1.5px solid var(--green); border-radius: 12px; background: none;
+    color: var(--green); font-weight: 600;
+  }
+
+  /* ========== THỐNG KÊ VIỆC LẶP ========== */
+  .hs-top { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 4px 0 16px; }
+  .hs-top div { background: var(--seg); border-radius: 14px; padding: 10px 6px; text-align: center; }
+  .hs-top b { display: block; font-size: 22px; }
+  .hs-top small { font-size: 12px; color: var(--muted); }
+  .hs-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; justify-items: center; }
+  .hs-cal .wd { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .hs-cal i {
+    width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+    font-style: normal; font-size: 11px; color: var(--muted);
+  }
+  .hs-cal i.done { background: var(--c, var(--green)); color: #fff; }
+  .hs-cal i.miss { box-shadow: inset 0 0 0 2px var(--line2); }
+  .hs-cal i.pending { box-shadow: inset 0 0 0 2px var(--c, var(--green)); color: var(--c, var(--green)); }
+  .hs-cal i.skip { color: var(--line2); text-decoration: line-through; }
+  .hs-cal i.off { opacity: .35; }
+  .hs-cal i.today { font-weight: 700; outline: 2px solid var(--text); outline-offset: 2px; }
+  .hs-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 12px; font-size: 12px; color: var(--muted); }
+  .habit-row div { cursor: pointer; }
+
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -760,13 +941,21 @@
   <!-- Xem theo ngày -->
   <div id="dayView">
   <button class="plan-banner" id="planBanner" hidden></button>
+  <div id="nowBox" hidden></div>
   <form class="add" id="addForm" autocomplete="off">
     <input id="newTask" type="text" placeholder="＋ Thêm công việc" enterkeyhint="done" autofocus>
     <button type="submit" aria-label="Thêm">＋</button>
   </form>
   <!-- Chọn nhóm + thời gian cho việc sắp thêm (không bắt buộc) -->
+  <div id="quickPreview"></div>
   <div id="addFields"></div>
 
+  <div class="seg view-tabs" id="viewTabs">
+    <button type="button" data-view="list">☰ Danh sách</button>
+    <button type="button" data-view="time">▤ Dòng thời gian</button>
+  </div>
+
+  <div id="timeline" hidden></div>
   <div id="tasksArea">
     <ul class="list" id="list"></ul>
     <button class="carry-all" id="carryAll" hidden></button>
@@ -811,6 +1000,10 @@
 
 <div class="toast" id="toast"></div>
 
+<!-- Tập trung (Pomodoro) -->
+<div class="focus" id="focus" hidden></div>
+<button class="focus-pill" id="focusPill" hidden></button>
+
 <!-- Bảng trượt dùng chung cho "Sửa công việc" và "Cài đặt" -->
 <div class="backdrop" id="backdrop" hidden>
   <div class="sheet" id="sheet"></div>
@@ -831,6 +1024,8 @@
   const NOTES_KEY = 'checklist-notes-v1';
   const HABITS_KEY = 'checklist-habits-v1';
   const PLANS_KEY = 'checklist-plans-v1';
+  const FOCUS_KEY = 'checklist-focus-v1';
+  const ALL_KEYS = [DATA_KEY, SETTINGS_KEY, NOTES_KEY, HABITS_KEY, PLANS_KEY, FOCUS_KEY];
 
   // Màu nhóm mặc định: tông dịu, vẫn đủ đậm để đọc chữ
   const DEFAULT_CATEGORIES = [
@@ -980,6 +1175,11 @@
       const s = hm(m[1], m[2]);
       if (s) return { text: m[3], start: s };
     }
+    // Chỉ giờ bắt đầu ở cuối câu: "Họp GV 14h" (giờ từ 5 đến 23 để tránh nhầm với "1h" = thời lượng)
+    if ((m = raw.match(new RegExp(`^(.+?)\\s+${T}$`, 'i'))) && Number(m[2]) >= 5) {
+      const s = hm(m[2], m[3]);
+      if (s) return { text: m[1], start: s };
+    }
     // Thời lượng ở cuối câu
     if ((m = raw.match(/^(.+?)\s+(\d{1,2})\s*(?:h|g|giờ)\s*(\d{1,2})\s*(?:p|ph|phút)$/i)))
       return { text: m[1], duration: m[2] * 60 + Number(m[3]) };
@@ -988,6 +1188,57 @@
     if ((m = raw.match(/^(.+?)\s+(\d{1,2}(?:[.,]5)?)\s*tiếng$/i)))
       return { text: m[1], duration: Math.round(parseFloat(m[2].replace(',', '.')) * 60) };
     return { text: raw };
+  }
+
+  /* ---------- GÕ NHANH NGÀY ----------
+     "mai", "ngày mai", "mốt", "ngày kia", "hôm nay", "thứ 5", "T5", "CN", "chủ nhật",
+     "thứ 5 tuần sau", "15/12", "15/12/2026" — ở đầu câu, cuối câu, hoặc ngay trước giờ ở cuối câu.
+     "mai" chỉ nhận chữ viết thường (để "chị Mai" không bị hiểu nhầm). */
+  const DATE_TOK = '(?:[Tt]hứ\\s*[2-7]|T[2-7]|[Cc]hủ\\s*[Nn]hật|CN)(?:\\s+tuần\\s+(?:sau|tới))?' +
+                   '|[Nn]gày\\s+mai|[Nn]gày\\s+kia|[Hh]ôm\\s+nay|mai|mốt|\\d{1,2}\\/\\d{1,2}(?:\\/\\d{4})?';
+
+  function tokenToKey(tok) {
+    const today = todayKey();
+    const t = tok.toLowerCase().replace(/\s+/g, ' ');
+    if (t === 'hôm nay') return today;
+    if (t === 'mai' || t === 'ngày mai') return shiftKey(today, 1);
+    if (t === 'mốt' || t === 'ngày kia') return shiftKey(today, 2);
+    let m;
+    if ((m = t.match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?$/))) {
+      const d = Number(m[1]), mo = Number(m[2]);
+      let y = m[3] ? Number(m[3]) : new Date().getFullYear();
+      const make = yy => { const dt = new Date(yy, mo - 1, d); return dt.getMonth() === mo - 1 ? toKey(dt) : null; };
+      let key = make(y);
+      if (key && !m[3] && key < today) key = make(y + 1);      // "5/1" gõ vào tháng 12 -> năm sau
+      return key;
+    }
+    const next = /tuần (sau|tới)/.test(t);
+    const wd = /^(cn|chủ ?nhật)/.test(t) ? 0 : Number((t.match(/[2-7]/) || [])[0]) - 1;
+    if (next) return shiftKey(weekStart(shiftKey(today, 7)), (wd + 6) % 7);
+    let diff = (wd - fromKey(today).getDay() + 7) % 7;
+    if (diff === 0) diff = 7;                                   // đúng thứ hôm nay -> tuần sau
+    return shiftKey(today, diff);
+  }
+
+  // Trả về { text, day } — day = null nếu không có ngày
+  function parseDate(raw) {
+    let m;
+    if ((m = raw.match(new RegExp(`^(${DATE_TOK})\\s+(.+)$`))) && tokenToKey(m[1])) return { text: m[2], day: tokenToKey(m[1]) };
+    if ((m = raw.match(new RegExp(`^(.+?)\\s+(${DATE_TOK})$`))) && tokenToKey(m[2])) return { text: m[1], day: tokenToKey(m[2]) };
+    // Ngày nằm ngay trước giờ / thời lượng ở cuối: "Họp GV thứ 5 14h", "Quay video 15/12 2 tiếng"
+    if ((m = raw.match(new RegExp(`^(.+?)\\s+(${DATE_TOK})\\s+(\\d.*)$`))) && tokenToKey(m[2])) {
+      const q = parseQuick('x ' + m[3]);
+      if (q.text === 'x' && (q.start || q.duration)) return { text: m[1] + ' ' + m[3], day: tokenToKey(m[2]) };
+    }
+    return { text: raw, day: null };
+  }
+
+  // Đọc toàn bộ ô nhập: ngày + giờ
+  let ignoreDate = false;
+  function parseInput(raw) {
+    const d = ignoreDate ? { text: raw, day: null } : parseDate(raw);
+    const q = parseQuick(d.text);
+    return { ...q, day: d.day, hadDate: !ignoreDate && !!parseDate(raw).day };
   }
 
   /* =========================================================
@@ -1010,6 +1261,122 @@
     const pi = t && t.planItem && findPlanItem(t.planItem);
     if (pi) { pi.it.day = null; savePlans(); }
     setTasks(getTasks().filter(x => x.id !== id));
+  }
+
+  /* ---------- VIỆC NHIỀU NGÀY (lặp lại hoặc đã chép sang ngày sau) ----------
+     Gom tất cả bản của cùng một việc ở các ngày để sửa / xoá một lần. */
+  const allTasks = () => Object.keys(data).sort().flatMap(k => data[k].map(task => ({ key: k, task })));
+
+  // Các bản chép nối nhau bằng copiedFrom (A -> B -> C ...)
+  function copyChain(t) {
+    const all = allTasks();
+    const byId = new Map(all.map(x => [x.task.id, x.task]));
+    let root = t;
+    const seen = new Set();
+    while (root.copiedFrom && byId.has(root.copiedFrom) && !seen.has(root.id)) {
+      seen.add(root.id);
+      root = byId.get(root.copiedFrom);
+    }
+    const ids = new Set([root.id]);
+    let grew = true;
+    while (grew) {
+      grew = false;
+      all.forEach(x => {
+        if (!ids.has(x.task.id) && x.task.copiedFrom && ids.has(x.task.copiedFrom)) { ids.add(x.task.id); grew = true; }
+      });
+    }
+    return all.filter(x => ids.has(x.task.id));
+  }
+
+  // Trả về { kind: 'habit'|'copy', h?, items: [{key, task}] } hoặc null nếu việc chỉ có ở 1 ngày
+  function seriesOf(t) {
+    const h = t.habit && findHabit(t.habit);
+    if (h) return { kind: 'habit', h, items: allTasks().filter(x => x.task.habit === h.id) };
+    const chain = copyChain(t);
+    return chain.length > 1 ? { kind: 'copy', items: chain } : null;
+  }
+
+  // Xoá các việc khớp điều kiện, từ ngày `from` trở đi ('' = mọi ngày)
+  function removeTasks(match, from = '') {
+    Object.keys(data).forEach(k => {
+      if (k < from) return;
+      const kept = data[k].filter(t => {
+        if (!match(t)) return true;
+        const pi = t.planItem && findPlanItem(t.planItem);
+        if (pi) pi.it.day = null;
+        return false;
+      });
+      if (kept.length) data[k] = kept; else delete data[k];
+    });
+  }
+
+  function deleteSeries(s, from = '') {
+    if (s.kind === 'habit') {
+      const h = s.h;
+      if (from) h.until = shiftKey(from, -1);
+      if (!from || h.until < h.from) habits = habits.filter(x => x !== h);   // xoá hẳn mẫu lặp
+      removeTasks(t => t.habit === h.id, from);
+      saveHabits();
+    } else {
+      const ids = new Set(s.items.map(x => x.task.id));
+      removeTasks(t => ids.has(t.id), from);
+    }
+    savePlans();
+    saveData();
+    render();
+  }
+
+  /* Hộp chọn khi xoá việc có ở nhiều ngày:
+     - oneId: id việc của ngày đang xem (có nút "Chỉ ngày này")
+     - fromDay: mốc "từ ngày này trở đi"
+     - back: hàm gọi sau khi xong / huỷ (mặc định đóng bảng) */
+  function openSeriesDelete(s, text, fromDay, oneId, back) {
+    const done = back || closeSheet;
+    const isH = s.kind === 'habit';
+    const total = s.items.length;
+    const later = s.items.filter(x => x.key >= fromDay).length;
+    const showAfter = total > later && later > 0 || (isH && total > later);
+    sheet.innerHTML = `
+      <h2>Xoá “${esc(text)}”</h2>
+      <p class="hint" style="margin:-6px 0 14px">${isH
+        ? '🔁 Việc lặp lại · ' + daysLabel(s.h.days)
+        : `Việc này có ở ${total} ngày (đã chép sang ngày sau)`}</p>
+      <div class="choices">
+        ${oneId ? `<button data-del="one">Chỉ ngày này</button>` : ''}
+        ${showAfter ? `<button data-del="after">${oneId ? 'Ngày này và các ngày sau' : 'Từ hôm nay trở đi'}
+            <small>${later} việc${isH ? ' · ngừng lặp từ ' + fmtDay(fromDay) : ''} · các ngày trước giữ nguyên</small></button>` : ''}
+        <button data-del="all" class="danger">Tất cả các ngày
+          <small>${total} việc${isH ? ' · xoá hẳn việc lặp này' : ''}</small></button>
+        <button data-del="cancel" class="cancel">Huỷ</button>
+      </div>`;
+    sheet.querySelector('.choices').onclick = e => {
+      const b = e.target.closest('[data-del]');
+      if (!b) return;
+      const k = b.dataset.del;
+      if (k === 'one') { deleteTask(oneId); toast('Đã xoá ở ngày này ✓'); }
+      if (k === 'after') { deleteSeries(s, fromDay); toast(`Đã xoá ${later} việc ✓`); }
+      if (k === 'all') { deleteSeries(s); toast(`Đã xoá ${total} việc ✓`); }
+      done();
+    };
+    openSheet();
+  }
+
+  // Nút × / nút Xoá: việc có ở nhiều ngày thì hỏi xoá phạm vi nào
+  function askDelete(id) {
+    const t = getTasks().find(x => x.id === id);
+    if (!t) return;
+    const s = seriesOf(t);
+    if (!s) { deleteTask(id); closeSheet(); return; }
+    openSeriesDelete(s, t.text, currentKey, id);
+  }
+
+  // Đánh dấu xong / bỏ xong (đồng bộ với kế hoạch tuần)
+  function toggleTask(id) {
+    const t = getTasks().find(x => x.id === id);
+    if (!t) return;
+    const pi = t.planItem && findPlanItem(t.planItem);
+    if (pi) { pi.it.done = !t.completed; savePlans(); }
+    patchTask(id, { completed: !t.completed });
   }
 
   /* ---------- VIỆC LẶP LẠI ----------
@@ -1057,7 +1424,6 @@
       if (kept.length) data[k] = kept; else delete data[k];
     });
     habits = habits.filter(x => !(x.until && x.until < x.from));   // chưa dùng ngày nào thì xoá hẳn
-    habits.forEach(x => x.skip = x.skip.filter(k => k >= todayKey()));
     saveHabits();
     saveData();
   }
@@ -1200,7 +1566,9 @@
     else if (t.start) parts.push(`từ ${t.start}`);
     else if (t.duration) parts.push(fmtDuration(t.duration));
     const h = t.habit && findHabit(t.habit);
-    if (h) parts.unshift('🔁 ' + daysLabel(h.days));
+    const fm = focusMin(t.id);
+    if (fm) parts.push(`🎯 ${fmtDuration(fm)}${taskMinutes(t) ? ' / ' + fmtDuration(taskMinutes(t)) : ''}`);
+    if (h) { const st = habitStats(h); parts.unshift('🔁 ' + daysLabel(h.days) + (st.cur >= 2 ? ' · 🔥 ' + st.cur : '')); }
     const pi = t.planItem && findPlanItem(t.planItem);
     if (pi) parts.push(`<span class="ptag">📌 ${esc(pi.g.title)}</span>`);
     return parts.join(' · ');
@@ -1499,8 +1867,24 @@
     const done = all.filter(t => t.completed).length;
     const total = all.reduce((s, t) => s + taskMinutes(t), 0);
     if (!all.length) return '<p class="range-sum">Chưa có công việc</p>';
-    return `<p class="range-sum">${done} / ${all.length} hoàn thành${total ? ' · Tổng ' + fmtDuration(total) : ''}</p>
-            <div class="totals">${totalsHTML(all)}</div>`;
+    return `<p class="range-sum">${done} / ${all.length} hoàn thành${total ? ' · Dự tính ' + fmtDuration(total) : ''}</p>
+            <div class="totals">${totalsHTML(all)}</div>${focusSummary(keys, all)}`;
+  }
+
+  // Thời gian tập trung thực tế so với dự tính, theo nhóm
+  function focusSummary(keys, all) {
+    const set = new Set(keys);
+    const logs = focusData.log.filter(x => set.has(x.day));
+    if (!logs.length) return '';
+    const act = new Map(), plan = new Map();
+    logs.forEach(x => { const k = findCat(x.cat) ? x.cat : ''; act.set(k, (act.get(k) || 0) + x.min); });
+    all.forEach(t => { const k = findCat(t.cat) ? t.cat : ''; plan.set(k, (plan.get(k) || 0) + taskMinutes(t)); });
+    const total = logs.reduce((s, x) => s + x.min, 0);
+    const rows = [...settings.categories.filter(c => act.has(c.id)).map(c => [c.id, c.name, c.color]),
+                  ...(act.has('') ? [['', 'Chưa phân nhóm', '#C4C9C6']] : [])];
+    return `<p class="range-sum">🎯 Tập trung thực tế: <b>${fmtDuration(total)}</b></p>
+      <div class="totals">${rows.map(([id, name, color]) =>
+        `<span style="--c:${color}"><i></i>${esc(name)} <b>${fmtDuration(act.get(id))}</b>${plan.get(id) ? ' / ' + fmtDuration(plan.get(id)) : ''}</span>`).join('')}</div>`;
   }
 
   function renderWeek() {
@@ -1624,7 +2008,12 @@
     const tasks = getTasks();
     const sorted = sortTasks(tasks);
 
-    renderList(sorted);
+    const tlMode = settings.dayView === 'time';
+    document.querySelectorAll('#viewTabs button').forEach(b => b.classList.toggle('on', b.dataset.view === (tlMode ? 'time' : 'list')));
+    $('timeline').hidden = !tlMode;
+    $('list').hidden = tlMode;
+    if (tlMode) renderTimeline(tasks); else renderList(sorted);
+    renderNow();
 
     // Tiến độ + tổng thời gian
     const done = tasks.filter(t => t.completed).length;
@@ -1641,6 +2030,193 @@
     $('carryAll').hidden = pending.length === 0;
     $('carryAll').textContent = `→ Chép ${pending.length} việc chưa xong sang ${nextDayLabel()}`;
   }
+
+  /* ---------- DÒNG THỜI GIAN (1 phút = 1px, 1 giờ = 60px) ----------
+     Khối việc theo giờ, xếp cạnh nhau nếu trùng giờ, khoảng trống ≥ 30 phút bấm để thêm việc. */
+  const hhmm = min => `${pad(Math.floor(min / 60) % 24)}:${pad(min % 60)}`;
+  let tlScrolledKey = null;
+
+  function renderTimeline(tasks) {
+    const el = $('timeline');
+    const untimed = tasks.filter(t => !t.start);
+    const blocks = tasks.filter(t => t.start).map(t => {
+      const s = toMin(t.start);
+      let e = t.end ? toMin(t.end) : t.duration ? s + t.duration : s + 30;
+      if (e <= s) e += 1440;
+      return { t, s, e, soft: !t.end && !t.duration };
+    }).sort((a, b) => a.s - b.s || b.e - a.e);
+
+    let from = 6 * 60, to = 23 * 60;
+    blocks.forEach(x => { from = Math.min(from, Math.floor(x.s / 60) * 60); to = Math.max(to, Math.ceil(x.e / 60) * 60); });
+
+    // Chia cột cho các việc trùng giờ
+    let group = [], groupEnd = -1, cols = [];
+    const closeGroup = () => { group.forEach(x => { x.n = cols.length; x.clash = cols.length > 1; }); group = []; cols = []; };
+    blocks.forEach(x => {
+      if (x.s >= groupEnd) { closeGroup(); groupEnd = -1; }
+      let c = cols.findIndex(end => end <= x.s);
+      if (c < 0) { c = cols.length; cols.push(0); }
+      cols[c] = x.e;
+      x.col = c;
+      group.push(x);
+      groupEnd = Math.max(groupEnd, x.e);
+    });
+    closeGroup();
+
+    // Khoảng trống giữa các việc
+    const gaps = [];
+    let busyEnd = null;
+    blocks.forEach(x => {
+      if (busyEnd !== null && x.s - busyEnd >= 30) gaps.push([busyEnd, x.s]);
+      busyEnd = busyEnd === null ? x.e : Math.max(busyEnd, x.e);
+    });
+
+    const isToday = currentKey === todayKey();
+    const nd = new Date();
+    const now = nd.getHours() * 60 + nd.getMinutes();
+    const L = 52;   // chỗ cho cột giờ
+    const hours = [];
+    for (let m = from; m <= to; m += 60) hours.push(m);
+
+    el.innerHTML = `
+      ${untimed.length ? `<div class="tl-untimed">Chưa xếp giờ:${untimed.map(t => {
+        const c = findCat(t.cat);
+        return `<button type="button" data-id="${t.id}" class="${t.completed ? 'done' : ''}" ${c ? `style="--c:${c.color}"` : ''}>${esc(t.text)}</button>`;
+      }).join('')}</div>` : ''}
+      <div class="tl-wrap">
+        ${blocks.length ? '' : '<p class="tl-empty">Chưa có việc theo giờ. Gõ ví dụ: <b>8h-9h30 Soạn bài</b></p>'}
+        <div class="tl" style="height:${to - from + 10}px">
+          ${hours.map(m => `<div class="tl-hour" style="top:${m - from}px"><span>${hhmm(m)}</span></div>`).join('')}
+          ${gaps.map(([a, b]) => `<button type="button" class="tl-gap" data-gs="${a}" data-ge="${b}"
+              style="top:${a - from + 2}px;height:${b - a - 4}px">Trống ${fmtDuration(b - a)} · ＋</button>`).join('')}
+          ${blocks.map(x => {
+            const c = findCat(x.t.cat);
+            const time = x.soft ? `từ ${x.t.start}` : `${x.t.start}–${hhmm(x.e)}`;
+            return `<div class="tl-block ${x.t.completed ? 'done' : ''} ${x.soft ? 'soft' : ''} ${x.clash ? 'clash' : ''}" data-id="${x.t.id}"
+                      style="top:${x.s - from + 1}px;height:${Math.max(28, x.e - x.s - 2)}px;
+                             left:calc(${L}px + (100% - ${L}px) * ${x.col} / ${x.n});width:calc((100% - ${L}px) / ${x.n} - 4px);
+                             ${c ? `--c:${c.color}` : ''}">
+                      <button class="tl-ck" data-ck="${x.t.id}" aria-label="Hoàn thành"><span>${CHECK_SVG}</span></button>
+                      <b>${esc(x.t.text)}</b><small>${time}${x.clash ? ' · ⚠ trùng giờ' : ''}</small>
+                    </div>`;
+          }).join('')}
+          ${isToday && now >= from && now <= to ? `<div class="tl-now" style="top:${now - from}px"></div>` : ''}
+        </div>
+      </div>`;
+
+    // Mở Hôm nay lần đầu: cuộn tới giờ hiện tại
+    if (isToday && tlScrolledKey !== currentKey && now >= from && now <= to) {
+      tlScrolledKey = currentKey;
+      requestAnimationFrame(() => {
+        const line = el.querySelector('.tl-now');
+        if (line) window.scrollTo(0, Math.max(0, line.getBoundingClientRect().top + window.scrollY - window.innerHeight / 3));
+      });
+    }
+  }
+
+  $('viewTabs').addEventListener('click', e => {
+    const b = e.target.closest('[data-view]');
+    if (!b) return;
+    settings.dayView = b.dataset.view === 'time' ? 'time' : 'list';
+    tlScrolledKey = null;
+    saveSettings();
+    render();
+  });
+
+  $('timeline').addEventListener('click', e => {
+    const ck = e.target.closest('[data-ck]');
+    if (ck) return toggleTask(Number(ck.dataset.ck));
+    const gap = e.target.closest('.tl-gap');
+    if (gap) {
+      const a = Number(gap.dataset.gs), b = Number(gap.dataset.ge);
+      Object.assign(addState, { mode: 'range', start: hhmm(a), end: hhmm(Math.min(b, a + 60)), showTime: true });
+      addFields.render();
+      window.scrollTo(0, 0);
+      $('newTask').focus();
+      return toast(`Khung ${hhmm(a)}–${hhmm(Math.min(b, a + 60))} — gõ tên việc rồi bấm ＋`);
+    }
+    const it = e.target.closest('[data-id]');
+    if (it) openEdit(Number(it.dataset.id));
+  });
+
+  /* ---------- ĐANG LÀM / TIẾP THEO ----------
+     Chỉ hiện khi xem Hôm nay. Dựa vào giờ bắt đầu – kết thúc (hoặc thời lượng).
+     Việc chỉ có giờ bắt đầu: coi là "đến giờ" trong 30 phút đầu.
+     Tự cập nhật mỗi 20 giây; khi tới giờ một việc mới → rung nhẹ + thông báo nhỏ. */
+  let lastNowId = null;
+
+  function nowInfo() {
+    if (currentKey !== todayKey()) return null;
+    const d = new Date();
+    const now = d.getHours() * 60 + d.getMinutes();
+    const timed = sortTasks(getTasks()).filter(t => t.start && !t.completed).map(t => {
+      const s = toMin(t.start);
+      let e = t.end ? toMin(t.end) : t.duration ? s + t.duration : null;
+      if (e !== null && e <= s) e += 1440;
+      return { t, s, e };
+    });
+    const cur = timed.filter(x => x.s <= now && now < (x.e ?? x.s + 30)).pop() || null;
+    const next = timed.find(x => x.s > now) || null;
+    return { now, cur, next };
+  }
+
+  function renderNow(fromTimer) {
+    const box = $('nowBox');
+    const info = nowInfo();
+    if (!info || (!info.cur && !info.next)) { box.hidden = true; lastNowId = null; return; }
+    const { now, cur, next } = info;
+    const color = x => { const c = findCat(x.t.cat); return c ? `style="--c:${c.color}"` : ''; };
+    const range = x => x.t.end ? `${x.t.start} – ${x.t.end}` : x.e ? `${x.t.start} · ${fmtDuration(x.e - x.s)}` : `từ ${x.t.start}`;
+    let html = '';
+    if (cur) {
+      const left = cur.e ? cur.e - now : null;
+      const pct = cur.e ? Math.min(100, (now - cur.s) / (cur.e - cur.s) * 100) : 0;
+      html = `
+        <div class="now" ${color(cur)}>
+          <div class="now-main" data-id="${cur.t.id}">
+            <small>▶ ĐANG LÀM${left !== null ? ' · còn ' + fmtDuration(left) : ' · đến giờ rồi'}</small>
+            <b>${esc(cur.t.text)}</b><span>${range(cur)}</span>
+            ${cur.e ? `<div class="now-bar"><i style="width:${pct}%"></i></div>` : ''}
+          </div>
+          <button class="now-done now-focus" data-focus="${cur.t.id}" aria-label="Tập trung">🎯</button>
+          <button class="now-done" data-done="${cur.t.id}" aria-label="Xong">✓</button>
+        </div>
+        ${next ? `<p class="now-next">Tiếp theo · <b>${next.t.start} ${esc(next.t.text)}</b> (còn ${fmtDuration(next.s - now)})</p>` : ''}`;
+    } else {
+      html = `
+        <div class="now" ${color(next)}>
+          <div class="now-main" data-id="${next.t.id}">
+            <small>⏰ TIẾP THEO · còn ${fmtDuration(next.s - now)}</small>
+            <b>${esc(next.t.text)}</b><span>${range(next)}</span>
+          </div>
+        </div>`;
+    }
+    box.innerHTML = html;
+    box.hidden = false;
+
+    // Vừa tới giờ một việc mới (khi app đang mở)
+    const id = cur ? cur.t.id : null;
+    if (fromTimer && id && id !== lastNowId) {
+      toast('⏰ Đến giờ: ' + cur.t.text);
+      if (navigator.vibrate) navigator.vibrate([150, 80, 150]);
+    }
+    lastNowId = id;
+  }
+
+  $('nowBox').addEventListener('click', e => {
+    const d = e.target.closest('[data-done]');
+    if (d) { toggleTask(Number(d.dataset.done)); toast('Hoàn thành ✓'); return; }
+    const f = e.target.closest('[data-focus]');
+    if (f) return askFocus(Number(f.dataset.focus));
+    const m = e.target.closest('[data-id]');
+    if (m) openEdit(Number(m.dataset.id));
+  });
+
+  setInterval(() => {
+    if (document.visibilityState !== 'visible' || span !== 'day' || $('planView').hidden) return;
+    renderNow(true);
+    if (settings.dayView === 'time' && currentKey === todayKey()) renderTimeline(getTasks());
+  }, 20000);
 
   /* ---------- CHÉP VIỆC CHƯA XONG SANG NGÀY SAU ----------
      Việc ở ngày hiện tại giữ nguyên; ngày sau có thêm một bản sao (chưa tick).
@@ -1670,12 +2246,19 @@
   }
 
   let toastTimer;
-  function toast(msg) {
+  function toast(msg, action) {
     const el = $('toast');
     el.textContent = msg;
+    el.classList.toggle('act', !!action);
+    if (action) {
+      const b = document.createElement('button');
+      b.textContent = action.label;
+      b.onclick = () => { el.classList.remove('show', 'act'); action.fn(); };
+      el.appendChild(b);
+    }
     el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+    toastTimer = setTimeout(() => el.classList.remove('show', 'act'), action ? 3500 : 1800);
   }
 
   $('spanTabs').addEventListener('click', e => {
@@ -1715,18 +2298,26 @@
     const raw = input.value.trim();
     if (!raw) return;
 
-    const quick = parseQuick(raw);
+    const quick = parseInput(raw);
+    const day = quick.day || currentKey;
     const task = { id: Date.now(), text: quick.text, completed: false, ...fieldsToTask(addState) };
     if (quick.start) Object.assign(task, { start: quick.start, end: quick.end || null, duration: null });
     if (quick.duration) Object.assign(task, { start: null, end: null, duration: quick.duration });
 
     // Bật 🔁 Lặp lại: tạo mẫu lặp mỗi ngày từ ngày đang xem
     if (addState.repeat) {
-      task.habit = createHabit(task, [0, 1, 2, 3, 4, 5, 6], currentKey).id;
+      task.habit = createHabit(task, [0, 1, 2, 3, 4, 5, 6], day).id;
       addState.repeat = false;
     }
 
-    setTasks([...getTasks(), task]);
+    if (day === currentKey) setTasks([...getTasks(), task]);
+    else {
+      ensureHabits(day);
+      data[day] = [...(data[day] || []).filter(t => !(task.habit && t.habit === task.habit)), task];
+      saveData();
+      render();
+      toast(`Đã thêm vào ${dayLabel(day)}`, { label: 'Xem ›', fn: () => { span = 'day'; goTo(day); window.scrollTo(0, 0); } });
+    }
 
     // Việc tiếp theo bắt đầu từ giờ kết thúc của việc này
     if (addState.mode === 'range' && addState.end) { addState.start = addState.end; addState.end = ''; }
@@ -1735,7 +2326,35 @@
     addFields.render();
 
     input.value = '';
+    ignoreDate = false;
+    renderPreview();
     input.focus();
+  });
+
+  // "Thứ Năm 10/12"
+  const dayLabel = key => `${WEEKDAYS[fromKey(key).getDay()]} ${shortDay(key)}`;
+
+  // Chip xem trước ngày / giờ khi đang gõ
+  function renderPreview() {
+    const raw = $('newTask').value.trim();
+    const box = $('quickPreview');
+    if (!raw) { ignoreDate = false; box.innerHTML = ''; return; }
+    const q = parseInput(raw);
+    const time = q.start ? (q.end ? `${q.start}–${q.end}` : q.start) : q.duration ? fmtDuration(q.duration) : '';
+    const parts = [];
+    if (q.day && q.day !== currentKey) parts.push(`<span>📅 ${dayLabel(q.day)}<button type="button" data-qp="off" aria-label="Bỏ nhận ngày">✕</button></span>`);
+    else if (ignoreDate && parseDate(raw).day) parts.push(`<span class="off">📅 ${dayLabel(parseDate(raw).day)}<button type="button" data-qp="on" aria-label="Nhận lại ngày">↺</button></span>`);
+    if (time) parts.push(`<span>⏰ ${time}</span>`);
+    box.innerHTML = parts.length ? `<div class="qp">${parts.join('')}</div>` : '';
+  }
+  $('newTask').addEventListener('input', renderPreview);
+  $('quickPreview').addEventListener('mousedown', e => e.preventDefault());
+  $('quickPreview').addEventListener('click', e => {
+    const b = e.target.closest('[data-qp]');
+    if (!b) return;
+    ignoreDate = b.dataset.qp === 'off';
+    renderPreview();
+    $('newTask').focus();
   });
 
   /* =========================================================
@@ -1763,6 +2382,8 @@
       <div id="editFields"></div>
       <div class="sub-label">🔁 Lặp lại</div>
       <div id="editRepeat"></div>
+      <div id="editSeries"></div>
+      <button type="button" class="focus-btn" id="editFocus">🎯 Tập trung cho việc này</button>
       <div class="actions">
         <button class="danger" id="editDel">Xoá</button>
         <button id="editCancel">Huỷ</button>
@@ -1784,6 +2405,9 @@
         </div>
         ${repMode === 'custom' ? `<div class="wd-chips">${WD_ORDER.map(d =>
           `<button type="button" class="chip ${days.includes(d) ? 'on' : ''}" data-wd="${d}">${WD[d]}</button>`).join('')}</div>` : ''}
+        ${oldHabit ? `<p class="hint">${repMode === 'none'
+          ? 'Bỏ lặp: chỉ giữ việc ở ngày này, các ngày sau sẽ bị gỡ. Muốn xoá hết → bấm <b>Xoá</b> ở dưới.'
+          : 'Thay đổi (tên, nhóm, giờ, thứ) sẽ áp dụng cho các ngày sau.'}</p>` : ''}
 `;
     };
     $('editRepeat').onclick = e => {
@@ -1802,6 +2426,16 @@
     };
     drawRepeat();
 
+    // Việc đã chép sang các ngày sau: cho phép sửa luôn các bản chưa làm
+    const chainLater = !oldHabit ? copyChain(t).filter(x => x.key > currentKey && !x.task.completed) : [];
+    let applyLater = true;
+    if (chainLater.length) {
+      $('editSeries').innerHTML = `
+        <label class="check-row series-row"><input type="checkbox" id="editLater" checked>
+          Sửa luôn ${chainLater.length} việc giống vậy ở các ngày sau</label>`;
+      $('editLater').onchange = e => { applyLater = e.target.checked; };
+    }
+
     const save = () => {
       const text = $('editText').value.trim() || t.text;
       const fields = { text, ...fieldsToTask(st) };
@@ -1817,13 +2451,18 @@
       }
       const pi = t.planItem && findPlanItem(t.planItem);
       if (pi) { pi.it.text = fields.text; savePlans(); }
+      if (applyLater && chainLater.length && repMode === 'none') {
+        const { text: tx, cat, start, end, duration } = fields;
+        chainLater.forEach(x => Object.assign(x.task, { text: tx, cat, start, end, duration }));
+      }
       patchTask(id, fields);
       closeSheet();
     };
     $('editSave').onclick = save;
     $('editText').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); save(); } };
     $('editCancel').onclick = closeSheet;
-    $('editDel').onclick = () => { deleteTask(id); closeSheet(); };
+    $('editDel').onclick = () => askDelete(id);
+    $('editFocus').onclick = () => { closeSheet(); askFocus(id); };
     openSheet();
   }
 
@@ -1873,10 +2512,18 @@
         ${habits.filter(h => !h.until || h.until >= todayKey()).map(h => {
           const cat = findCat(h.cat);
           return `<div class="habit-row" data-id="${h.id}" ${cat ? `style="--c:${cat.color}"` : ''}>
-                    <div><b>${esc(h.text)}</b><small>🔁 ${daysLabel(h.days)}${h.start ? ' · ' + h.start : ''}</small></div>
-                    <button type="button">Ngừng lặp</button>
+                    <div><b>${esc(h.text)}</b><small>🔁 ${daysLabel(h.days)}${h.start ? ' · ' + h.start : ''}${habitStats(h).cur ? ' · 🔥 ' + habitStats(h).cur : ''} · Xem ›</small></div>
+                    <button type="button">Xoá</button>
                   </div>`;
         }).join('') || '<p class="hint">Chưa có. Bấm 🔁 khi thêm việc, hoặc chạm vào một việc → Lặp lại.</p>'}
+      </div>
+
+      <h3>Sao lưu dữ liệu</h3>
+      <p class="hint">Lưu toàn bộ công việc, việc lặp, kế hoạch tuần, ghi chú và cài đặt ra một file. Khi đổi máy hoặc lỡ mất dữ liệu, chọn file đó để khôi phục.</p>
+      <p class="hint">${settings.lastBackup ? 'Lần sao lưu gần nhất: ' + fmtStamp(settings.lastBackup) : 'Chưa sao lưu lần nào.'}</p>
+      <div class="bk-btns">
+        <button type="button" id="bkExport">💾 Xuất bản sao lưu</button>
+        <label>📂 Khôi phục từ file<input type="file" id="bkFile" accept=".json,application/json"></label>
       </div>
 
       <h3>Dọn dữ liệu</h3>
@@ -1900,15 +2547,18 @@
       <div class="actions"><button class="primary" id="settingsDone">Xong</button></div>`;
 
     setupCleanup();
+    $('bkExport').onclick = exportBackup;
+    $('bkFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) importBackup(f); };
 
     $('habitList').onclick = e => {
       const row = e.target.closest('.habit-row');
-      if (!row || !e.target.closest('button')) return;
+      if (!row) return;
       const h = findHabit(Number(row.dataset.id));
-      if (!h || !confirm(`Ngừng lặp “${h.text}” từ hôm nay?\nCác việc đã làm vẫn được giữ lại.`)) return;
-      stopHabit(h, todayKey());
-      render();
-      openSettings();
+      if (!h) return;
+      if (!e.target.closest('button')) return openHabitStats(h);
+      const s = { kind: 'habit', h, items: allTasks().filter(x => x.task.habit === h.id) };
+      const scroll = sheet.scrollTop;
+      openSeriesDelete(s, h.text, todayKey(), null, () => { openSettings(); sheet.scrollTop = scroll; });
     };
 
     // Chủ đề + Ngày/Đêm
@@ -1989,7 +2639,7 @@
 
   function storageKB() {
     let size = 0;
-    [DATA_KEY, SETTINGS_KEY, NOTES_KEY, HABITS_KEY, PLANS_KEY].forEach(k => {
+    ALL_KEYS.forEach(k => {
       try { size += new Blob([localStorage.getItem(k) || '']).size; } catch (e) {}
     });
     return Math.max(1, Math.round(size / 1024));
@@ -2031,7 +2681,7 @@
 
     $('resetAll').onclick = () => {
       if (!confirm('Xoá TOÀN BỘ công việc, ghi chú và nhóm màu, đưa app về như mới?\n\nKhông thể khôi phục.')) return;
-      try { [DATA_KEY, SETTINGS_KEY, NOTES_KEY, HABITS_KEY, PLANS_KEY].forEach(k => localStorage.removeItem(k)); } catch (e) {}
+      try { ALL_KEYS.forEach(k => localStorage.removeItem(k)); } catch (e) {}
       location.replace(location.pathname + location.search);
     };
 
@@ -2048,13 +2698,8 @@
     const el = e.target.closest('.item');
     if (!el) return;
     const id = Number(el.dataset.id);
-    if (e.target.closest('.check')) {
-      const t = getTasks().find(x => x.id === id);
-      const pi = t.planItem && findPlanItem(t.planItem);
-      if (pi) { pi.it.done = !t.completed; savePlans(); }
-      patchTask(id, { completed: !t.completed });
-    }
-    else if (e.target.closest('.del')) deleteTask(id);
+    if (e.target.closest('.check')) toggleTask(id);
+    else if (e.target.closest('.del')) askDelete(id);
     else if (e.target.closest('.move')) {
       if (e.target.closest('.move.copied')) return toast('Việc này đã có ở ' + nextDayLabel());
       const label = nextDayLabel();
@@ -2097,6 +2742,342 @@
       render();
     }
   });
+
+  /* =========================================================
+     11. SAO LƯU / KHÔI PHỤC
+     File .json chứa toàn bộ dữ liệu. Khôi phục = thay toàn bộ dữ liệu hiện tại.
+     ========================================================= */
+  async function exportBackup() {
+    const payload = { app: 'ke-hoach-thynga', version: 1, exported: new Date().toISOString(), data: {} };
+    ALL_KEYS.forEach(k => { payload.data[k] = load(k, null); });
+    const name = `ke-hoach-thynga-${todayKey()}.json`;
+    const file = new File([JSON.stringify(payload)], name, { type: 'application/json' });
+    const done = () => { settings.lastBackup = Date.now(); saveSettings(); openSettings(); toast('Đã tạo bản sao lưu ✓'); };
+    // iPhone/Android: mở bảng Chia sẻ (lưu vào Tệp, Zalo, Drive…)
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: name }); return done(); }
+      catch (e) { if (e.name === 'AbortError') return; }
+    }
+    // Máy tính: tải file về
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(file);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    done();
+  }
+
+  async function importBackup(file) {
+    let p;
+    try { p = JSON.parse(await file.text()); } catch (e) { p = null; }
+    if (!p || p.app !== 'ke-hoach-thynga' || !p.data) return alert('File này không phải bản sao lưu của app Kế hoạch.');
+    const d = p.data;
+    const days = Object.keys(d[DATA_KEY] || {}).length;
+    const when = p.exported ? fmtStamp(Date.parse(p.exported)) : '?';
+    if (!confirm(`Bản sao lưu lúc ${when}:\n• ${days} ngày có việc\n• ${(d[HABITS_KEY] || []).length} việc lặp lại\n• ${(d[NOTES_KEY] || []).length} ghi chú\n\nThay TOÀN BỘ dữ liệu hiện tại bằng bản này?`)) return;
+    try {
+      ALL_KEYS.forEach(k => {
+        if (d[k] == null) localStorage.removeItem(k);
+        else localStorage.setItem(k, JSON.stringify(d[k]));
+      });
+    } catch (e) { return alert('Không khôi phục được: bộ nhớ trình duyệt bị đầy hoặc bị chặn.'); }
+    alert('Đã khôi phục xong ✓');
+    location.replace(location.pathname + location.search);
+  }
+
+  /* =========================================================
+     12. TẬP TRUNG (POMODORO)
+     active = { taskId, day, text, cat, plan, total (giây), startedAt, pausedLeft, brk, finished }
+     Lưu giờ bắt đầu (không đếm từng giây) nên tắt màn hình / chuyển app vẫn tính đúng.
+     log = [{ taskId, day, cat, min, at }] — số phút làm thật của mỗi phiên.
+     ========================================================= */
+  let focusData = load(FOCUS_KEY, { active: null, log: [] });
+  const saveFocus = () => store(FOCUS_KEY, focusData);
+  const focusMin = id => focusData.log.reduce((s, x) => s + (x.taskId === id ? x.min : 0), 0);
+  let focusSetup = null;        // đang chọn thời lượng
+  let focusHidden = false;      // đã thu nhỏ
+  let focusLen = 25;
+  let wakeLock = null, actx = null, drawnState = '';
+  const RING = 2 * Math.PI * 108;
+
+  const fLeft = a => Math.max(0, a.pausedLeft != null ? a.pausedLeft : a.total - (Date.now() - a.startedAt) / 1000);
+  const mmss = sec => { sec = Math.ceil(sec); return `${pad(Math.floor(sec / 60))}:${pad(sec % 60)}`; };
+
+  function askFocus(id) {
+    const t = getTasks().find(x => x.id === id);
+    if (!t) return;
+    const a = focusData.active;
+    if (a && !a.finished && a.taskId !== t.id &&
+        !confirm(`Đang tập trung “${a.text}”.\nDừng phiên đó để chuyển sang việc này?`)) return;
+    if (a && a.taskId !== t.id) endFocus(false);
+    if (a && a.taskId === t.id && !a.finished) { focusHidden = false; return drawFocus(); }
+    focusSetup = { taskId: t.id, day: currentKey, text: t.text, cat: t.cat, plan: taskMinutes(t) };
+    focusLen = 25;
+    focusHidden = false;
+    drawFocus();
+  }
+
+  function unlockAudio() {
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+    } catch (e) {}
+  }
+  function beep() {
+    if (!actx) return;
+    try {
+      [0, .35, .7].forEach(t => {
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.frequency.value = 880;
+        o.connect(g); g.connect(actx.destination);
+        const st = actx.currentTime + t;
+        g.gain.setValueAtTime(.0001, st);
+        g.gain.exponentialRampToValueAtTime(.3, st + .02);
+        g.gain.exponentialRampToValueAtTime(.0001, st + .3);
+        o.start(st); o.stop(st + .32);
+      });
+    } catch (e) {}
+  }
+  async function keepAwake(on) {
+    try {
+      if (on && !wakeLock && navigator.wakeLock) wakeLock = await navigator.wakeLock.request('screen');
+      if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
+    } catch (e) { wakeLock = null; }
+  }
+
+  function beginFocus(min, brk) {
+    unlockAudio();
+    const base = focusSetup || focusData.active;
+    focusData.active = { taskId: base.taskId, day: base.day, text: base.text, cat: base.cat, plan: base.plan,
+                         total: Math.round(min * 60), startedAt: Date.now(), pausedLeft: null, brk: !!brk, finished: false };
+    focusSetup = null;
+    focusHidden = false;
+    saveFocus();
+    keepAwake(true);
+    drawFocus();
+  }
+
+  function logFocus(a, sec) {
+    const min = Math.round(sec / 60);
+    if (a.brk || min < 1) return;
+    focusData.log.push({ taskId: a.taskId, day: a.day, cat: a.cat, min, at: Date.now() });
+  }
+
+  function finishFocus(silent) {
+    const a = focusData.active;
+    a.finished = true;
+    a.pausedLeft = 0;
+    logFocus(a, a.total);
+    saveFocus();
+    keepAwake(false);
+    if (!silent) { beep(); if (navigator.vibrate) navigator.vibrate([300, 120, 300]); }
+    focusHidden = false;
+    drawFocus();
+    if (!$('planView').hidden) render();
+  }
+
+  // Dừng phiên (ghi lại số phút đã làm). markDone = đánh dấu việc hoàn thành
+  function endFocus(markDone) {
+    const a = focusData.active;
+    if (a && !a.finished) logFocus(a, a.total - fLeft(a));
+    if (a && markDone) {
+      const t = (data[a.day] || []).find(x => x.id === a.taskId);
+      if (t && !t.completed) {
+        t.completed = true;
+        const pi = t.planItem && findPlanItem(t.planItem);
+        if (pi) { pi.it.done = true; savePlans(); }
+        saveData();
+      }
+    }
+    focusData.active = null;
+    focusSetup = null;
+    saveFocus();
+    keepAwake(false);
+    drawFocus();
+    if (!$('planView').hidden) render();
+  }
+
+  function drawFocus() {
+    const box = $('focus'), pill = $('focusPill');
+    const a = focusData.active;
+    if (!focusSetup && !a) { box.hidden = true; pill.hidden = true; drawnState = ''; return; }
+    const st = focusSetup ? 'setup' : a.finished ? (a.brk ? 'brkdone' : 'done') : a.pausedLeft != null ? 'paused' : 'run';
+    const info = focusSetup || a;
+    const cat = findCat(info.cat);
+    box.style.setProperty('--c', cat ? cat.color : 'var(--green)');
+    box.hidden = focusHidden;
+    pill.hidden = !focusHidden || st === 'setup';
+    if (focusHidden) return tickFocus();
+    const key = st + (a ? a.startedAt + ':' + a.brk : '') + focusLen;
+    if (key === drawnState) return tickFocus();
+    drawnState = key;
+
+    const used = focusMin(info.taskId);
+    const usedTxt = used ? `Đã tập trung ${fmtDuration(used)}${info.plan ? ' / dự tính ' + fmtDuration(info.plan) : ''}` : '';
+    let html = `<div class="f-label">${st === 'setup' ? '🎯 Tập trung' : a.brk ? '☕ Nghỉ giải lao' : st === 'paused' ? '⏸ Tạm dừng' : '🎯 Đang tập trung'}</div>
+                <div class="f-task">${esc(info.text)}</div>`;
+    if (st === 'setup') {
+      const lens = [25, 50];
+      if (info.plan && !lens.includes(info.plan) && info.plan <= 240) lens.push(info.plan);
+      html += `${usedTxt ? `<p class="f-sub">${usedTxt}</p>` : ''}
+        <div class="f-lens">
+          ${lens.map(n => `<button type="button" class="chip ${focusLen === n ? 'on' : ''}" data-len="${n}">${n === info.plan && n !== 25 && n !== 50 ? 'Theo việc · ' : ''}${fmtDuration(n)}</button>`).join('')}
+          <input type="number" inputmode="numeric" min="1" max="240" placeholder="Tự nhập" id="fCustom" value="${lens.includes(focusLen) ? '' : focusLen}">
+        </div>
+        <div class="f-btns">
+          <button class="main" data-f="start">▶ Bắt đầu ${fmtDuration(focusLen)}</button>
+          <button class="ghost" data-f="cancel">Huỷ</button>
+        </div>`;
+    } else if (st === 'done' || st === 'brkdone') {
+      html += st === 'done'
+        ? `<div class="f-big">🎉</div><p class="f-sub">Xong phiên ${fmtDuration(Math.round(a.total / 60))}${used ? ' · tổng ' + fmtDuration(used) : ''}</p>
+           <div class="f-btns">
+             <button data-f="break">☕ Nghỉ 5 phút</button>
+             <button data-f="more">＋ Thêm 25 phút</button>
+             <button class="main" data-f="complete">✓ Xong việc này</button>
+             <button class="ghost" data-f="close">Đóng</button>
+           </div>`
+        : `<div class="f-big">⏰</div><p class="f-sub">Hết giờ nghỉ</p>
+           <div class="f-btns">
+             <button class="main" data-f="more">🎯 Tập trung tiếp 25 phút</button>
+             <button class="ghost" data-f="close">Đóng</button>
+           </div>`;
+    } else {
+      html += `<div class="f-ring">
+          <svg viewBox="0 0 240 240"><circle class="bg" cx="120" cy="120" r="108"/>
+            <circle class="fg" id="fArc" cx="120" cy="120" r="108" stroke-dasharray="${RING}" stroke-dashoffset="0"/></svg>
+          <div class="f-time" id="fTime"></div>
+        </div>
+        ${usedTxt && !a.brk ? `<p class="f-sub">${usedTxt}</p>` : ''}
+        <div class="f-btns">
+          ${st === 'paused' ? '<button class="main" data-f="resume">▶ Tiếp tục</button>' : '<button data-f="pause">⏸ Tạm dừng</button>'}
+          <button data-f="stop">■ Dừng</button>
+          ${a.brk ? '' : '<button class="main" data-f="complete">✓ Xong việc này</button>'}
+          <button class="ghost" data-f="hide">Thu nhỏ</button>
+        </div>`;
+    }
+    box.innerHTML = html;
+    tickFocus();
+  }
+
+  function tickFocus() {
+    const a = focusData.active;
+    if (!a || a.finished) return;
+    const left = fLeft(a);
+    if (left <= 0 && a.pausedLeft == null) return finishFocus(false);
+    const t = $('fTime'), arc = $('fArc');
+    if (t) t.textContent = mmss(left);
+    if (arc) arc.setAttribute('stroke-dashoffset', RING * (1 - left / a.total));
+    $('focusPill').textContent = `${a.brk ? '☕' : '🎯'} ${mmss(left)} · ${a.text}`;
+  }
+  setInterval(tickFocus, 500);
+
+  $('focus').addEventListener('click', e => {
+    const len = e.target.closest('[data-len]');
+    if (len) { focusLen = Number(len.dataset.len); return drawFocus(); }
+    const b = e.target.closest('[data-f]');
+    if (!b) return;
+    const a = focusData.active;
+    switch (b.dataset.f) {
+      case 'start': return beginFocus(focusLen);
+      case 'cancel': focusSetup = null; return drawFocus();
+      case 'pause': a.pausedLeft = fLeft(a); saveFocus(); keepAwake(false); return drawFocus();
+      case 'resume': a.startedAt = Date.now() - (a.total - a.pausedLeft) * 1000; a.pausedLeft = null; saveFocus(); keepAwake(true); return drawFocus();
+      case 'stop': return endFocus(false);
+      case 'complete': endFocus(true); return toast('Hoàn thành ✓');
+      case 'hide': focusHidden = true; return drawFocus();
+      case 'break': return beginFocus(5, true);
+      case 'more': return beginFocus(25);
+      case 'close': return endFocus(false);
+    }
+  });
+  $('focus').addEventListener('input', e => {
+    if (e.target.id !== 'fCustom') return;
+    const n = Number(e.target.value);
+    if (n > 0 && n <= 240) {
+      focusLen = n;
+      const btn = $('focus').querySelector('[data-f=start]');
+      btn.textContent = '▶ Bắt đầu ' + fmtDuration(n);
+      $('focus').querySelectorAll('[data-len]').forEach(c => c.classList.remove('on'));
+      drawnState = '';   // vẽ lại khi bấm chip khác
+    }
+  });
+  $('focusPill').addEventListener('click', () => { focusHidden = false; drawFocus(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && focusData.active && !focusData.active.finished) {
+      if (focusData.active.pausedLeft == null) keepAwake(true);
+      tickFocus();
+    }
+  });
+
+  // Mở lại app khi phiên đã hết giờ lúc đang đóng: ghi nhận im lặng
+  if (focusData.active && !focusData.active.finished && fLeft(focusData.active) <= 0 && focusData.active.pausedLeft == null) {
+    finishFocus(true);
+  } else if (focusData.active) {
+    drawFocus();
+  }
+
+  /* =========================================================
+     13. CHUỖI NGÀY & THỐNG KÊ VIỆC LẶP
+     Chỉ tính những ngày việc được lặp. Ngày đã "xoá riêng" không tính.
+     Hôm nay chưa tick thì chuỗi chưa đứt.
+     ========================================================= */
+  function habitStatus(h, k, today) {
+    if (k < h.from || (h.until && k > h.until) || k > today) return 'off';
+    if (!h.days.includes(fromKey(k).getDay())) return 'off';
+    if (h.skip.includes(k)) return 'skip';
+    const t = (data[k] || []).find(x => x.habit === h.id);
+    if (t && t.completed) return 'done';
+    return k === today ? 'pending' : 'miss';
+  }
+
+  function habitStats(h) {
+    const today = todayKey();
+    const end = h.until && h.until < today ? h.until : today;
+    const month = monthKey(today, 0);
+    let run = 0, best = 0, mDone = 0, mTotal = 0;
+    for (let k = h.from; k <= end; k = shiftKey(k, 1)) {
+      const st = habitStatus(h, k, today);
+      if (st === 'done') { run++; best = Math.max(best, run); }
+      else if (st === 'miss') run = 0;
+      if (k >= month && (st === 'done' || st === 'miss')) { mTotal++; if (st === 'done') mDone++; }
+    }
+    return { cur: run, best, mDone, mTotal };
+  }
+
+  function openHabitStats(h) {
+    const st = habitStats(h);
+    const today = todayKey();
+    const start = shiftKey(weekStart(today), -28);
+    const cells = [...Array(35)].map((_, i) => shiftKey(start, i));
+    const cat = findCat(h.cat);
+    sheet.innerHTML = `
+      <h2 ${cat ? `style="color:${cat.color}"` : ''}>🔁 ${esc(h.text)}</h2>
+      <p class="hint" style="margin:-8px 0 14px">${daysLabel(h.days)}${h.start ? ' · ' + h.start : ''} · từ ${fmtDay(h.from)}</p>
+      <div class="hs-top">
+        <div><b>🔥 ${st.cur}</b><small>chuỗi hiện tại</small></div>
+        <div><b>🏆 ${st.best}</b><small>dài nhất</small></div>
+        <div><b>${st.mTotal ? Math.round(st.mDone / st.mTotal * 100) + '%' : '–'}</b><small>tháng này ${st.mDone}/${st.mTotal}</small></div>
+      </div>
+      <div class="hs-cal" ${cat ? `style="--c:${cat.color}"` : ''}>
+        ${WD_ORDER.map(d => `<span class="wd">${WD[d]}</span>`).join('')}
+        ${cells.map(k => `<i class="${habitStatus(h, k, today)} ${k === today ? 'today' : ''}" title="${fmtDay(k)}">${fromKey(k).getDate()}</i>`).join('')}
+      </div>
+      <div class="hs-legend"><span>● đã làm</span><span>○ bỏ lỡ</span><span>số gạch = đã xoá riêng ngày đó</span><span>mờ = không lặp</span></div>
+      <div class="actions">
+        <button class="danger" id="hsDel">Xoá</button>
+        <button class="primary" id="hsBack">‹ Cài đặt</button>
+      </div>`;
+    $('hsBack').onclick = () => openSettings();
+    $('hsDel').onclick = () => {
+      const s = { kind: 'habit', h, items: allTasks().filter(x => x.task.habit === h.id) };
+      openSeriesDelete(s, h.text, todayKey(), null, () => findHabit(h.id) ? openHabitStats(h) : openSettings());
+    };
+    sheet.scrollTop = 0;
+    openSheet();
+  }
 
   /* =========================================================
      10. GHI CHÚ TỰ DO
