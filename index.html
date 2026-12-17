@@ -324,6 +324,19 @@
   .meta b { font-weight: 600; color: var(--c); }
   .done .text { opacity: .5; text-decoration: line-through; }
   .done .meta { opacity: .6; }
+  /* Dấu 📝: việc này có ghi chú */
+  .ntag { margin-left: 6px; font-size: .8em; opacity: .75; }
+  .done .ntag { text-decoration: none; }
+  .sheet .note-input {
+    width: 100%; min-height: 50px; max-height: 40vh; padding: 10px 14px;
+    font-size: 16px; line-height: 1.5; resize: none;
+    border: 1.5px solid var(--line); border-radius: 12px; background: var(--card);
+    margin-bottom: 4px;
+  }
+  .sheet .note-input:focus { outline: none; border-color: var(--green); }
+  .f-note { max-width: 440px; margin: -10px 0 18px; padding: 10px 14px; border-radius: 12px;
+            background: var(--card); font-size: 15px; text-align: left; white-space: pre-line; word-break: break-word;
+            max-height: 22vh; overflow-y: auto; }
 
   .del {
     width: 46px;
@@ -1523,7 +1536,7 @@
           </div>
           ${st.repeat && st.repCustom ? `<div class="wd-chips">${WD_ORDER.map(d =>
             `<button type="button" class="chip ${st.repeat.includes(d) ? 'on' : ''}" data-wd="${d}">${WD[d]}</button>`).join('')}</div>
-            <p class="hint">Chạm để chọn / bỏ từng thứ.</p>` : ''}
+` : ''}
           <button type="button" class="time-done" data-act="repdone">Xong</button>
         </div>` : ''}
         ${st.showTime ? `
@@ -1651,7 +1664,7 @@
       li.innerHTML = `
         ${CHECK_BTN}
         <div class="body">
-          <div class="text">${esc(t.text)}</div>
+          <div class="text">${esc(t.text)}${t.note ? '<span class="ntag" aria-label="Có ghi chú">📝</span>' : ''}</div>
           ${meta ? `<div class="meta">${meta}</div>` : ''}
         </div>
         ${canMove ? (copied
@@ -1970,7 +1983,7 @@
             ${tasks.length ? `<ul class="wk-tasks">${shown.map(t => {
               const cat = findCat(t.cat);
               return `<li class="${t.completed ? 'done' : ''}" ${cat ? `style="--c:${cat.color}"` : ''}>
-                        ${t.start ? `<small>${t.start}</small>` : ''}${esc(t.text)}</li>`;
+                        ${t.start ? `<small>${t.start}</small>` : ''}${esc(t.text)}${t.note ? ' 📝' : ''}</li>`;
             }).join('')}</ul>
             ${tasks.length > shown.length ? `<p class="wk-more">+ ${tasks.length - shown.length} việc nữa</p>` : ''}`
             : '<p class="wk-empty">Trống</p>'}
@@ -2095,7 +2108,7 @@
 
     // Nút chép tất cả việc chưa xong sang ngày sau
     const pending = carryCandidates();
-    $('carryAll').hidden = pending.length === 0;
+    $('carryAll').hidden = true;   // đã bỏ nút chép tất cả (dùng mũi tên → ở từng việc)
     $('carryAll').textContent = `→ Chép ${pending.length} việc chưa xong sang ${nextDayLabel()}`;
   }
 
@@ -2149,10 +2162,10 @@
     el.innerHTML = `
       ${untimed.length ? `<div class="tl-untimed">Chưa xếp giờ:${untimed.map(t => {
         const c = findCat(t.cat);
-        return `<button type="button" data-id="${t.id}" class="${t.completed ? 'done' : ''} ${t.id === justAddedId ? 'new' : ''}" ${c ? `style="--c:${c.color}"` : ''}>${esc(t.text)}</button>`;
+        return `<button type="button" data-id="${t.id}" class="${t.completed ? 'done' : ''} ${t.id === justAddedId ? 'new' : ''}" ${c ? `style="--c:${c.color}"` : ''}>${esc(t.text)}${t.note ? ' 📝' : ''}</button>`;
       }).join('')}</div>` : ''}
       <div class="tl-wrap">
-        ${blocks.length ? '' : '<p class="tl-empty">Chưa có việc theo giờ. Gõ ví dụ: <b>8h-9h30 Soạn bài</b></p>'}
+        ${blocks.length ? '' : '<p class="tl-empty">Chưa có việc theo giờ</p>'}
         <div class="tl" style="height:${to - from + 10}px">
           ${hours.map(m => `<div class="tl-hour" style="top:${m - from}px"><span>${hhmm(m)}</span></div>`).join('')}
           ${gaps.map(([a, b]) => `<button type="button" class="tl-gap" data-gs="${a}" data-ge="${b}"
@@ -2165,7 +2178,7 @@
                              left:calc(${L}px + (100% - ${L}px) * ${x.col} / ${x.n});width:calc((100% - ${L}px) / ${x.n} - 4px);
                              ${c ? `--c:${c.color}` : ''}">
                       <button class="tl-ck" data-ck="${x.t.id}" aria-label="Hoàn thành"><span>${CHECK_SVG}</span></button>
-                      <b>${esc(x.t.text)}</b><small>${time}${x.clash ? ' · ⚠ trùng giờ' : ''}</small>
+                      <b>${esc(x.t.text)}${x.t.note ? ' 📝' : ''}</b><small>${time}${x.clash ? ' · ⚠ trùng giờ' : ''}</small>
                     </div>`;
           }).join('')}
           ${isToday && now >= from && now <= to ? `<div class="tl-now" style="top:${now - from}px"></div>` : ''}
@@ -2244,7 +2257,7 @@
         <div class="now" ${color(cur)}>
           <div class="now-main" data-id="${cur.t.id}">
             <small>▶ ĐANG LÀM${left !== null ? ' · còn ' + fmtDuration(left) : ' · đến giờ rồi'}</small>
-            <b>${esc(cur.t.text)}</b><span>${range(cur)}</span>
+            <b>${esc(cur.t.text)}${cur.t.note ? '<span class="ntag">📝</span>' : ''}</b><span>${range(cur)}</span>
             ${cur.e ? `<div class="now-bar"><i style="width:${pct}%"></i></div>` : ''}
           </div>
           <button class="now-done now-focus" data-focus="${cur.t.id}" aria-label="Tập trung">🎯</button>
@@ -2256,7 +2269,7 @@
         <div class="now" ${color(next)}>
           <div class="now-main" data-id="${next.t.id}">
             <small>⏰ TIẾP THEO · còn ${fmtDuration(next.s - now)}</small>
-            <b>${esc(next.t.text)}</b><span>${range(next)}</span>
+            <b>${esc(next.t.text)}${next.t.note ? '<span class="ntag">📝</span>' : ''}</b><span>${range(next)}</span>
           </div>
         </div>`;
     }
@@ -2307,7 +2320,7 @@
     tasks.forEach(t => {
       if (list.some(x => x.copiedFrom === t.id)) return;
       list.push({ id: uid(), text: t.text, completed: false, cat: t.cat,
-                  start: t.start, end: t.end, duration: t.duration, copiedFrom: t.id });
+                  start: t.start, end: t.end, duration: t.duration, note: t.note, copiedFrom: t.id });
     });
     data[next] = list;
     saveData();
@@ -2480,6 +2493,7 @@
     sheet.innerHTML = `
       <h2>Sửa công việc</h2>
       <input class="text-input" id="editText" type="text" enterkeyhint="done">
+      <textarea class="note-input" id="editNote" rows="1" placeholder="📝 Thêm ghi chú (không bắt buộc)…"></textarea>
       <div id="editFields"></div>
       <div class="sub-label">🔁 Lặp lại</div>
       <div id="editRepeat"></div>
@@ -2491,6 +2505,11 @@
         <button class="primary" id="editSave">Lưu</button>
       </div>`;
     $('editText').value = t.text;
+    const noteEl = $('editNote');
+    noteEl.value = t.note || '';
+    const fitNote = () => { noteEl.style.height = 'auto'; noteEl.style.height = Math.max(50, noteEl.scrollHeight + 4) + 'px'; };
+    noteEl.addEventListener('input', fitNote);
+    requestAnimationFrame(fitNote);
     makeFields($('editFields'), st, false);
 
     // --- Lặp lại: Không / Mỗi ngày / Chọn thứ ---
@@ -2506,9 +2525,6 @@
         </div>
         ${repMode === 'custom' ? `<div class="wd-chips">${WD_ORDER.map(d =>
           `<button type="button" class="chip ${days.includes(d) ? 'on' : ''}" data-wd="${d}">${WD[d]}</button>`).join('')}</div>` : ''}
-        ${oldHabit ? `<p class="hint">${repMode === 'none'
-          ? 'Bỏ lặp: chỉ giữ việc ở ngày này, các ngày sau sẽ bị gỡ. Muốn xoá hết → bấm <b>Xoá</b> ở dưới.'
-          : 'Thay đổi (tên, nhóm, giờ, thứ) sẽ áp dụng cho các ngày sau.'}</p>` : ''}
 `;
     };
     $('editRepeat').onclick = e => {
@@ -2556,7 +2572,7 @@
         const { text: tx, cat, start, end, duration } = fields;
         chainLater.forEach(x => Object.assign(x.task, { text: tx, cat, start, end, duration }));
       }
-      patchTask(id, fields);
+      patchTask(id, { ...fields, note: noteEl.value.trim() || undefined });   // ghi chú chỉ của ngày này
       closeSheet();
     };
     $('editSave').onclick = save;
@@ -2591,7 +2607,6 @@
       </div>
 
       <h3>Nhóm công việc</h3>
-      <p class="hint" style="margin:0 0 12px">Tên việc hiện theo màu của nhóm. Chạm vào một việc để chọn nhóm cho việc đó.</p>
       <div id="catList">
         ${settings.categories.map(c => `
           <div class="cat-row" data-id="${c.id}">
@@ -2616,11 +2631,10 @@
                     <div><b>${esc(h.text)}</b><small>🔁 ${daysLabel(h.days)}${h.start ? ' · ' + h.start : ''}${habitStats(h).cur ? ' · 🔥 ' + habitStats(h).cur : ''} · Xem ›</small></div>
                     <button type="button">Xoá</button>
                   </div>`;
-        }).join('') || '<p class="hint">Chưa có. Bấm 🔁 khi thêm việc, hoặc chạm vào một việc → Lặp lại.</p>'}
+        }).join('') || '<p class="hint">Chưa có</p>'}
       </div>
 
       <h3>Sao lưu dữ liệu</h3>
-      <p class="hint">Lưu toàn bộ công việc, việc lặp, kế hoạch tuần, ghi chú và cài đặt ra một file. Khi đổi máy hoặc lỡ mất dữ liệu, chọn file đó để khôi phục.</p>
       <p class="hint">${settings.lastBackup ? 'Lần sao lưu gần nhất: ' + fmtStamp(settings.lastBackup) : 'Chưa sao lưu lần nào.'}</p>
       <div class="bk-btns">
         <button type="button" id="bkExport">💾 Xuất bản sao lưu</button>
@@ -3016,9 +3030,11 @@
     drawnState = key;
 
     const used = focusMin(info.taskId);
+    const fTask = (data[info.day] || []).find(x => x.id === info.taskId);
+    const fNote = fTask && fTask.note ? `<div class="f-note">📝 ${esc(fTask.note)}</div>` : '';
     const usedTxt = used ? `Đã tập trung ${fmtDuration(used)}${info.plan ? ' / dự tính ' + fmtDuration(info.plan) : ''}` : '';
     let html = `<div class="f-label">${st === 'setup' ? '🎯 Tập trung' : a.brk ? '☕ Nghỉ giải lao' : st === 'paused' ? '⏸ Tạm dừng' : '🎯 Đang tập trung'}</div>
-                <div class="f-task">${esc(info.text)}</div>`;
+                <div class="f-task">${esc(info.text)}</div>${a && a.brk ? '' : fNote}`;
     if (st === 'setup') {
       const lens = [25, 50];
       if (info.plan && !lens.includes(info.plan) && info.plan <= 240) lens.push(info.plan);
