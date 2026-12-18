@@ -712,7 +712,15 @@
     line-height: 1.1;
   }
   .move b { display: block; font-size: 18px; font-weight: 400; }
-  .move.copied { color: var(--green); }
+  .mv-days { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .mv-days > * {
+    position: relative; height: 50px; display: flex; align-items: center; justify-content: center;
+    border: 1.5px solid var(--line); border-radius: 12px; background: var(--card);
+    font-size: 16px; font-weight: 600; color: var(--text); overflow: hidden; cursor: pointer;
+  }
+  .mv-days > button:first-child { border-color: var(--green); color: var(--green); }
+  .mv-pick { grid-column: 1 / -1; color: var(--green); border-style: dashed; }
+  .mv-pick input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; font-size: 16px; }
   .carry-all {
     width: 100%;
     height: 46px;
@@ -1653,8 +1661,7 @@
     const nextList = data[shiftKey(currentKey, 1)] || [];
     tasks.forEach(t => {
       // Nút "→ mai": chỉ hiện với việc chưa xong, không phải việc lặp lại (việc lặp đã tự có ở ngày sau)
-      const canMove = !t.completed && !t.habit;
-      const copied = canMove && nextList.some(x => x.copiedFrom === t.id);
+      const canMove = !t.completed;
       const cat = findCat(t.cat);
       const li = document.createElement('li');
       li.className = 'item' + (t.completed ? ' done' : '') + (t.id === justAddedId ? ' new' : '');
@@ -1667,9 +1674,7 @@
           <div class="text">${esc(t.text)}${t.note ? '<span class="ntag" aria-label="Có ghi chú">📝</span>' : ''}</div>
           ${meta ? `<div class="meta">${meta}</div>` : ''}
         </div>
-        ${canMove ? (copied
-          ? '<button class="move copied" aria-label="Đã chép sang ngày sau"><b>✓</b></button>'
-          : '<button class="move" aria-label="Chép sang ngày sau"><b>→</b></button>') : ''}
+        ${canMove ? '<button class="move" aria-label="Chuyển sang ngày khác"><b>→</b></button>' : ''}
         <button class="del" aria-label="Xoá">×</button>`;
       listEl.appendChild(li);
     });
@@ -2583,6 +2588,70 @@
     openSheet();
   }
 
+  /* ---------- CHUYỂN VIỆC SANG NGÀY KHÁC ----------
+     Việc thường: chuyển nguyên (kể cả ghi chú) sang ngày chọn.
+     Việc lặp: bỏ ở ngày này; nếu ngày chọn cũng có việc lặp đó thì gộp làm 1 (mang ghi chú),
+     không thì thêm 1 bản (không lặp). Lịch lặp giữ nguyên. */
+  function moveTask(id, day) {
+    const t = getTasks().find(x => x.id === id);
+    if (!t || day === currentKey) return;
+    const from = currentKey;
+    const snap = JSON.stringify({ data, habits, plans });
+    let moved = { ...t, completed: false };
+    if (t.habit) {
+      const h = findHabit(t.habit);
+      if (h && !h.skip.includes(from)) h.skip.push(from);
+      moved = { ...moved, id: uid(), habit: undefined };
+    }
+    const pi = t.planItem && findPlanItem(t.planItem);
+    if (pi) pi.it.day = day;
+    const kept = getTasks().filter(x => x.id !== id);
+    if (kept.length) data[from] = kept; else delete data[from];
+    ensureHabits(day);
+    // Việc lặp mà ngày đó cũng có sẵn -> gộp thành 1 việc, mang ghi chú cũ sang
+    const same = t.habit && (data[day] || []).find(x => x.habit === t.habit);
+    if (same) {
+      if (t.note) same.note = same.note ? t.note + '\n' + same.note : t.note;
+    } else {
+      data[day] = [...(data[day] || []), moved];
+    }
+    saveHabits(); savePlans(); saveData(); render();
+    toast(`→ ${dayLabel(day)}`, [
+      { label: 'Hoàn tác', fn: () => {
+          const o = JSON.parse(snap);
+          data = o.data; habits = o.habits; plans = o.plans;
+          saveHabits(); savePlans(); saveData(); render();
+        } },
+      { label: 'Xem ›', fn: () => { span = 'day'; goTo(day); window.scrollTo(0, 0); } }
+    ]);
+  }
+
+  function openMove(id) {
+    const t = getTasks().find(x => x.id === id);
+    if (!t) return;
+    const today = todayKey();
+    const days = [...Array(7)].map((_, i) => shiftKey(currentKey, i + 1));
+    const label = k => k === shiftKey(today, 1) ? 'Ngày mai' : k === today ? 'Hôm nay'
+                       : `${WD[fromKey(k).getDay()]} ${shortDay(k)}`;
+    sheet.innerHTML = `
+      <h2>→ ${esc(t.text)}</h2>
+      <div class="mv-days">
+        ${currentKey < today ? `<button type="button" data-day="${today}">Hôm nay</button>` : ''}
+        ${days.map(k => `<button type="button" data-day="${k}">${label(k)}</button>`).join('')}
+        <label class="mv-pick">📅 Ngày khác<input type="date" id="mvDate"></label>
+      </div>
+      <div class="actions"><button id="mvCancel">Huỷ</button></div>`;
+    sheet.querySelector('.mv-days').onclick = e => {
+      const b = e.target.closest('[data-day]');
+      if (!b) return;
+      closeSheet();
+      moveTask(id, b.dataset.day);
+    };
+    $('mvDate').onchange = e => { const v = e.target.value; if (!v) return; closeSheet(); moveTask(id, v); };
+    $('mvCancel').onclick = closeSheet;
+    openSheet();
+  }
+
   // --- Cài đặt nhóm màu: đổi tên, đổi màu, thêm, xoá ---
   function refreshAll() { saveSettings(); render(); addFields.render(); }
 
@@ -2815,12 +2884,7 @@
     const id = Number(el.dataset.id);
     if (e.target.closest('.check')) toggleTask(id);
     else if (e.target.closest('.del')) askDelete(id);
-    else if (e.target.closest('.move')) {
-      if (e.target.closest('.move.copied')) return toast('Việc này đã có ở ' + nextDayLabel());
-      const label = nextDayLabel();
-      copyToNextDay(getTasks().filter(x => x.id === id));
-      toast('Đã chép sang ' + label + ' ✓');
-    }
+    else if (e.target.closest('.move')) openMove(id);
     else openEdit(id);
   });
 
