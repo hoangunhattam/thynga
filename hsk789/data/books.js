@@ -73,7 +73,5 @@ READER.books = [
       { id: "bt19", no: 19, unit: "美丽家园", title: "无阳光的深海世界", file: "data/hsk6a/bt19.js" },
       { id: "bt20", no: 20, unit: "美丽家园", title: "金鸡窝", file: "data/hsk6a/bt20.js" }
     ]
-  },
-  { id: "xiezuo1", title: "留学生中高级汉语写作教程（上册）", short: "写作教程（上）", lessons: [] },
-  { id: "xiezuo2", title: "留学生中高级汉语写作教程（下册）", short: "写作教程（下）", lessons: [] }
+  }
 ];

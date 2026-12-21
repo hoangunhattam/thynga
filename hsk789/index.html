@@ -497,11 +497,6 @@ body.has-sheet #apBtn{display:block}
 <div id="drawer">
   <div class="bk" onclick="toggleDrawer(false)"></div>
   <div class="pn">
-    <button class="mi" onclick="go('#/')">📚 Thư viện sách</button>
-    <button class="mi" onclick="location.href='tuvung.html'">🗂 Từ vựng</button>
-    <button class="mi" onclick="location.href='tuvung.html?tab=nb'">⭐ Sổ từ (Từ trong sách)</button>
-    <button class="mi" onclick="go('#/notes')">✎ Tất cả ghi chú</button>
-    <button class="mi" onclick="go('#/settings')">⚙️ Cài đặt · Sao lưu · Đồng bộ</button>
     <div id="drawerLesson"></div>
   </div>
 </div>
@@ -525,7 +520,7 @@ body.has-sheet #apBtn{display:block}
 </div>
 <nav class="gnav" id="gnav">
   <a href="#/" data-n="home"><b>📖</b>Sách</a><a href="tuvung.html" data-n="vocab"><b>🗂</b>Từ vựng</a>
-<a href="#/settings" data-n="settings"><b>⚙︎</b>Cài đặt</a></nav>
+<a href="#/notes" data-n="notes"><b>✎</b>Ghi chú</a><a href="#/settings" data-n="settings"><b>⚙︎</b>Cài đặt</a></nav>
 <div id="toast"><span id="toastMsg"></span><button id="toastBtn">Hoàn tác</button></div>
 
 <script src="vendor/pinyin-pro.js"></script>
@@ -1632,7 +1627,7 @@ async function route(){
   else if (p.length === 2) { await viewLesson(p[0], p[1]); if (PENDING_JUMP) { const g = PENDING_JUMP; PENDING_JUMP = null; setTimeout(() => { const G = GROUPS[g]; if (G) { jumpTo(G.keys[0]); setTimeout(() => openNote(g), 500); } }, 200); } }
   else viewLibrary();
   if (p.length !== 2) scrollTo(0, 0);
-  const nv = p[0] === 'notebook' ? 'notebook' : p[0] === 'settings' ? 'settings' : p.length ? '' : 'home';
+  const nv = p[0] === 'notebook' ? 'notebook' : p[0] === 'settings' ? 'settings' : p[0] === 'notes' ? 'notes' : p.length ? '' : 'home';
   $$('#gnav a').forEach(a => a.classList.toggle('on', a.dataset.n === nv));
 }
 addEventListener('hashchange', route);
