@@ -513,6 +513,22 @@ body.has-sheet #apBtn{display:block}
   .layout:not(.inlesson) .nbgrid{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
 }
 @media (min-width:1100px){ .contgrid,.lgrid{grid-template-columns:repeat(4,1fr)} }
+/* ================= BÌA TRANG CHỦ: khung màu tràn lên sát mép trên, nút nằm ngay trên bìa ================= */
+body.in-lesson #setBtn{display:none}
+body.home #topPg{display:none}
+body.home header{position:fixed;left:0;right:0;background:transparent;border-color:transparent;transition:background .2s}
+@media (min-width:700px){ body.home header{padding-left:28px;padding-right:28px} }
+@media (min-width:900px){ body.home header{padding-left:40px;padding-right:40px} }
+body.home #hdr{visibility:hidden}
+body.home header .ib{background:rgba(255,255,255,.45);border-color:rgba(255,255,255,.55);color:var(--hink)}
+[data-theme="dark"] body.home header .ib{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.14)}
+body.home.scrolled header{background:var(--card);border-color:var(--line)}   /* cuộn xuống: thanh trên hiện lại để luôn bấm được menu */
+body.home.scrolled #hdr{visibility:visible}
+body.home.scrolled header .ib{background:var(--card);border-color:var(--line);color:inherit}
+body.home .wrap{padding-top:0!important}
+.hero{margin:0 -16px 8px;border-radius:0 0 28px 28px;padding:calc(max(10px,env(safe-area-inset-top)) + 56px) 20px 20px}
+@media (min-width:700px){ .hero{margin:0 -28px 8px;padding-left:28px;padding-right:28px} }
+@media (min-width:900px){ .hero{margin:0 -40px 8px;padding-left:40px;padding-right:40px;padding-bottom:30px} .hero::after{font-size:260px;bottom:-60px;right:10px} }
 </style>
 </head>
 <body>
@@ -521,9 +537,10 @@ body.has-sheet #apBtn{display:block}
   <h1 id="hdr">Ôn Thi HSK7-9</h1>
   <button class="ib lesson-only" id="penBtn" aria-label="Kiểu bút" onclick="penMenu()" title="Kiểu đánh dấu">🖍</button>
   <button class="ib lesson-only" id="fsBtn" aria-label="Toàn màn hình" onclick="toggleFocus()" title="Toàn màn hình">⛶</button>
-  <button class="ib" id="typoBtn" aria-label="Chữ">Aa</button>
-  <button class="ib zh" id="pinBtn" aria-label="Pinyin">拼</button>
-  <button class="ib" id="themeBtn" aria-label="Giao diện">◐</button>
+  <button class="ib lesson-only" id="typoBtn" aria-label="Chữ">Aa</button>
+  <button class="ib zh lesson-only" id="pinBtn" aria-label="Pinyin">拼</button>
+  <button class="ib" id="themeBtn" aria-label="Sáng / tối" title="Sáng / tối">◐</button>
+  <button class="ib" id="setBtn" aria-label="Cài đặt" title="Cài đặt" onclick="go('#/settings')">⚙︎</button>
 </header>
 
 <div id="topPg"><i></i></div>
@@ -1266,6 +1283,7 @@ function renderDrawer(){
 
 /* ================= TRANG CHỦ ================= */
 function viewLibrary(){
+  document.body.classList.add('home');
   CUR = null; $('#layout').className = 'layout'; $('#side').innerHTML = ''; $('#notesSide').innerHTML = ''; renderDrawer();
   $('#bar').hidden = true; $('#hdr').textContent = 'Ôn Thi HSK7-9'; $('#topPg i').style.width = 0;
   const cur = LS.get('book', READER.books[0].id);
@@ -1302,7 +1320,7 @@ function viewLibrary(){
     const ready = !!l.file, k = book.id+'/'+l.id, v = lessonProg(k);
     h += `<button class="lesson" ${ready?'':'disabled'} onclick="location.hash='#/${book.id}/${l.id}'">
       <span class="no">${l.no || l.mk || '复'}</span>
-      <span class="lp"><span class="tt">${l.no ? '第'+l.no+'课　' : ''}${esc(l.title)}</span>${ready ? pgBar(v) : ''}</span>
+      <span class="lp"><span class="tt">${esc(l.title)}</span>${ready ? pgBar(v) : ''}</span>
       <span class="st">${ready ? (done[k] ? '<span class="done">✓ Xong</span>' : pct(v)) : 'chưa nhập'}</span></button>`;
   }
   if (open) h += '</div>';
@@ -1318,6 +1336,7 @@ async function viewLesson(bookId, lessonId){
   if (!meta || !meta.file) return viewLibrary();
   $('#main').innerHTML = '<p class="lead">Đang tải…</p>';
   try { await loadScript(meta.file); if (meta.audio) await loadScript(AU(`audio/${bookId}/${lessonId}/dur.js`)).catch(() => {}); } catch(e) { $('#main').innerHTML = `<p class="lead">${esc(e.message)}</p>`; return; }
+  if (!location.hash.includes(`/${bookId}/${lessonId}`)) return;   // đã bấm sang trang khác trong lúc chờ tải
   const L = READER.lessons[bookId+'/'+lessonId]; CUR = L; L.hasAudio = !!meta.audio; L.unit = L.unit || meta.unit; LS.set('book', bookId);
   const last = LS.get('last', {}); last[bookId] = lessonId; LS.set('last', last); const lt = LS.get('lastT', {}); lt[bookId] = Date.now(); LS.set('lastT', lt);
   loadMarks(); loadVocab();
@@ -1356,7 +1375,7 @@ function rerender(first){
   $$('section.sec').forEach(s => io.observe(s));
   if (first) { const pos = LS.get('pos_'+dkey, 0); setTimeout(() => scrollTo(0, pos), 60); } else scrollTo(0, y);
 }
-addEventListener('scroll', () => { if (CUR) LS.set('pos_'+CUR.book+'/'+CUR.id, scrollY); }, { passive: true });
+addEventListener('scroll', () => { document.body.classList.toggle('scrolled', scrollY > 90); if (CUR) LS.set('pos_'+CUR.book+'/'+CUR.id, scrollY); }, { passive: true });
 
 /* ---------- Vẽ khối ---------- */
 const LET = 'ABCDEFGHIJKL';
@@ -1818,7 +1837,7 @@ let PENDING_JUMP = null;
 
 /* ================= ĐIỀU HƯỚNG ================= */
 async function route(){
-  hidePop(); stopAll(); if (NOTE) closeNote(); document.body.classList.remove('focus', 'in-lesson', 'has-sheet', 'ap-open'); $('#ansPanel').classList.remove('show'); $('#penMenu').classList.remove('show');
+  hidePop(); stopAll(); if (NOTE) closeNote(); document.body.classList.remove('home', 'scrolled', 'focus', 'in-lesson', 'has-sheet', 'ap-open'); $('#ansPanel').classList.remove('show'); $('#penMenu').classList.remove('show');
   const p = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   applySettings();
   if (p[0] === 'notebook') { location.replace('tuvung.html?tab=nb'); return; }
