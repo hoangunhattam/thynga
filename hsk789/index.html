@@ -215,6 +215,17 @@ textarea{width:100%;min-height:90px;border-radius:10px;border:1px solid var(--li
 #drawer.show{display:block}
 #drawer .bk{position:absolute;inset:0;background:rgba(0,0,0,.35)}
 #drawer .pn{position:absolute;left:0;top:0;bottom:0;width:min(330px,88vw);background:var(--card);padding:18px;padding-top:max(18px,env(safe-area-inset-top));overflow:auto}
+
+/* Menu dọc: nút nổi có icon */
+.mtitle{font-weight:700;font-size:17px;margin:4px 6px 14px;color:var(--text)}
+.mi2{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:16px;padding:10px 12px;margin:0 0 10px;box-shadow:0 2px 8px rgba(0,0,0,.06);transition:transform .15s,box-shadow .15s;font-size:15px;font-weight:600;cursor:pointer}
+.mi2:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(0,0,0,.10)}
+.mi2:active{transform:scale(.98)}
+.mi2 .ic{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:12px;background:var(--brand-l);color:var(--brand);font-size:20px}
+.mi2 .tx{display:flex;flex-direction:column;line-height:1.25}
+.mi2 small{font-weight:400;font-size:12px;color:var(--muted)}
+.mi2.on{border-color:var(--brand);background:var(--brand-l)}
+.mi2.on .ic{background:var(--brand);color:#fff}
 #drawer h3{margin:10px 0 8px;font-size:13px;color:var(--muted);font-weight:600}
 .mi{display:block;width:100%;text-align:left;border:0;background:none;font-size:15px;padding:12px 8px;border-radius:10px}
 .mi:hover{background:var(--brand-l)}
@@ -497,6 +508,11 @@ body.has-sheet #apBtn{display:block}
 <div id="drawer">
   <div class="bk" onclick="toggleDrawer(false)"></div>
   <div class="pn">
+<div class="mtitle">Ôn Thi HSK7-9</div>
+    <button class="mi2" data-n="home" onclick="toggleDrawer(false);go('#/')"><span class="ic">📖</span><span class="tx">Sách<small>Thư viện giáo trình</small></span></button>
+    <button class="mi2" data-n="vocab" onclick="location.href='tuvung.html'"><span class="ic">🗂</span><span class="tx">Từ vựng<small>Thẻ từ · Từ trong sách</small></span></button>
+    <button class="mi2" data-n="notes" onclick="toggleDrawer(false);go('#/notes')"><span class="ic">✎</span><span class="tx">Ghi chú<small>Đánh dấu & ghi chú viết tay</small></span></button>
+    <button class="mi2" data-n="settings" onclick="toggleDrawer(false);go('#/settings')"><span class="ic">⚙︎</span><span class="tx">Cài đặt<small>Sao lưu · Đồng bộ · Màu</small></span></button>
     <div id="drawerLesson"></div>
   </div>
 </div>
@@ -506,7 +522,7 @@ body.has-sheet #apBtn{display:block}
   <span class="minilbl" onclick="playFrom(0,'lesson')">▶ Nghe 课文</span>
   <div class="full">
     <div class="top"><span class="mode" id="barMode">Cả bài</span><span class="lbl" id="barLbl"></span>
-      <button onclick="stopAll()" aria-label="Đóng">✕</button></div>
+      <button onclick="event.stopPropagation();stopAll()" aria-label="Đóng">✕</button></div>
     <div class="ctl">
       <button onclick="playStep(-1)" title="Đoạn trước">⏮</button>
       <button onclick="seekBy(-5)" title="Lùi 5 giây">↺5</button>
@@ -518,9 +534,6 @@ body.has-sheet #apBtn{display:block}
     <div class="seek"><span id="tCur">0:00</span><input type="range" id="seekR" min="0" max="100" step="0.1" value="0"><span id="tTot">0:00</span></div>
   </div>
 </div>
-<nav class="gnav" id="gnav">
-  <a href="#/" data-n="home"><b>📖</b>Sách</a><a href="tuvung.html" data-n="vocab"><b>🗂</b>Từ vựng</a>
-<a href="#/notes" data-n="notes"><b>✎</b>Ghi chú</a><a href="#/settings" data-n="settings"><b>⚙︎</b>Cài đặt</a></nav>
 <div id="toast"><span id="toastMsg"></span><button id="toastBtn">Hoàn tác</button></div>
 
 <script src="vendor/pinyin-pro.js"></script>
@@ -1111,7 +1124,7 @@ function cycleRate(){
 function stopAll(){
   player.pause(); player.onended = null; if ('speechSynthesis' in window) speechSynthesis.cancel();
   AUD.i = -1; AUD.tts = false; $$('.speaking').forEach(x => x.classList.remove('speaking'));
-  const bar = $('#bar'); bar.classList.add('mini'); bar.hidden = !CUR;
+  const bar = $('#bar'); bar.classList.add('mini'); bar.hidden = !CUR || !$$('.r p[data-say]').length;
 }
 $('#bar').addEventListener('click', e => { if ($('#bar').classList.contains('mini') && !e.target.closest('.minilbl')) playFrom(0, 'lesson'); });
 const plain = t => t.replace(/\*\*/g, '').replace(/\{([^|}]+)\|[^}]+\}/g, '$1').replace(/<br>/g, '');
@@ -1628,7 +1641,7 @@ async function route(){
   else viewLibrary();
   if (p.length !== 2) scrollTo(0, 0);
   const nv = p[0] === 'notebook' ? 'notebook' : p[0] === 'settings' ? 'settings' : p[0] === 'notes' ? 'notes' : p.length ? '' : 'home';
-  $$('#gnav a').forEach(a => a.classList.toggle('on', a.dataset.n === nv));
+  $$('#drawer .mi2').forEach(a => a.classList.toggle('on', a.dataset.n === nv));
 }
 addEventListener('hashchange', route);
 Promise.all([loadScript('data/books.js'), loadScript('data/hsk3.js')])

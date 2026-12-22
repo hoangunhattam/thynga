@@ -264,7 +264,8 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--mustard)}
 <!-- HOME -->
 <div id="home" class="screen">
   <div class="top">
-    <div class="brand">词汇 7–9<small>Học thẻ và tự kiểm tra theo từng bài</small></div>
+    <button class="iconbtn" aria-label="Menu" onclick="document.getElementById('tvDrawer').style.display='block'" style="align-self:center;margin-right:4px">☰</button>
+    <div class="brand" style="flex:1">词汇 7–9<small>Học thẻ và tự kiểm tra theo từng bài</small></div>
     <div class="topbtns"><button class="iconbtn" id="themeBtn" aria-label="Đổi giao diện sáng/tối">☾</button><button class="iconbtn" id="openSettings" aria-label="Cài đặt">⚙︎</button></div>
   </div>
   <button class="today" id="todayBtn"><span id="todayLabel"></span><b id="todayNum">0</b></button>
@@ -378,7 +379,14 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--mustard)}
   </div>
 </div>
 <div class="toast hidden" id="toast"></div>
-<nav class="gnav" id="gnav"><a href="index.html#/"><b>📖</b>Sách</a><a class="on" href="tuvung.html"><b>🗂</b>Từ vựng</a><a href="index.html#/notes"><b>✎</b>Ghi chú</a><a href="index.html#/settings"><b>⚙︎</b>Cài đặt</a></nav>
+<div id="tvDrawer" style="position:fixed;inset:0;z-index:60;display:none" onclick="if(event.target===this)this.style.display='none'"><div style="position:absolute;inset:0 auto 0 0;width:min(330px,88vw);background:var(--card);padding:18px;padding-top:max(18px,env(safe-area-inset-top));box-shadow:0 0 0 100vmax rgba(0,0,0,.35)">
+<div class="mtitle">Ôn Thi HSK7-9</div><a class="tvmi" href="index.html#/"><span class="ic">📖</span><span class="tx">Sách<small>Thư viện giáo trình</small></span></a><a class="tvmi on" href="tuvung.html"><span class="ic">🗂</span><span class="tx">Từ vựng<small>Thẻ từ · Từ trong sách</small></span></a><a class="tvmi" href="index.html#/notes"><span class="ic">✎</span><span class="tx">Ghi chú<small>Đánh dấu & ghi chú viết tay</small></span></a><a class="tvmi" href="index.html#/settings"><span class="ic">⚙︎</span><span class="tx">Cài đặt<small>Sao lưu · Đồng bộ · Màu</small></span></a></div></div>
+<style>.mtitle{font-weight:700;font-size:17px;margin:4px 6px 14px}
+.tvmi{display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;border-radius:16px;padding:10px 12px;margin:0 0 10px;box-shadow:0 2px 8px rgba(0,0,0,.06);font-size:15px;font-weight:600;transition:transform .15s,box-shadow .15s}
+.tvmi:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(0,0,0,.10)}
+.tvmi .ic{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:12px;background:var(--soft);font-size:20px}
+.tvmi .tx{display:flex;flex-direction:column;line-height:1.25}.tvmi small{font-weight:400;font-size:12px;color:var(--muted)}
+.tvmi.on{border-color:var(--mustard)}.tvmi.on .ic{background:var(--mustard);color:var(--mustard-ink)}</style>
 
 <script src="data/vocab.js"></script>
 <script>
@@ -465,7 +473,7 @@ function nbCsv(){const rows=[['Chữ Hán','Pinyin','HSK','Nghĩa','Trạng thá
 /* Navigation */
 const screens=['home','unitPage','study','quiz','bank','roundEnd'];
 let stack=['home'];
-function go(name){screens.forEach(s=>$(s).classList.toggle('hidden',s!==name));$('gnav').classList.toggle('hidden',name!=='home');stack.push(name);window.scrollTo(0,0)}
+function go(name){screens.forEach(s=>$(s).classList.toggle('hidden',s!==name));stack.push(name);window.scrollTo(0,0)}
 function back(){speechSynthesis&&speechSynthesis.cancel();round=null;stack.pop();const to=stack.pop()||'home';if(to==='home')renderHome();if(to==='unitPage')renderUnit();if(to==='bank')renderBank();go(to)}
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=back);
 
