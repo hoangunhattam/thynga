@@ -226,6 +226,8 @@ textarea{width:100%;min-height:90px;border-radius:10px;border:1px solid var(--li
 .mi2 small{font-weight:400;font-size:12px;color:var(--muted)}
 .mi2.on{border-color:var(--brand);background:var(--brand-l)}
 .mi2.on .ic{background:var(--brand);color:#fff}
+.vlv{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:999px;background:var(--brand-l);color:var(--brand);vertical-align:1px;white-space:nowrap}
+.vcl{font-size:11px;color:var(--muted);font-style:italic;white-space:nowrap}
 #drawer h3{margin:10px 0 8px;font-size:13px;color:var(--muted);font-weight:600}
 .mi{display:block;width:100%;text-align:left;border:0;background:none;font-size:15px;padding:12px 8px;border-radius:10px}
 .mi:hover{background:var(--brand-l)}
@@ -1298,7 +1300,7 @@ function renderBlock(b, sid, i){
     case 'p':  return sid === 's-kewen' ? `<p data-say="${esc(plain(b.text))}"${CUR.hasAudio ? ` data-au="audio/${CUR.book}/${CUR.id}/${K}.mp3"` : ''}>${zh(b.text, K)}</p>` : `<p>${zh(b.text, K)}</p>`;
     case 'src': return `<div class="src">${esc(b.text)}</div>`;
     case 'table': return `<div class="tblwrap"><table class="btab">${b.rows.map((r, j) => `<tr>${r.map((c, k) => `<td>${zh(c, K + '.' + j + '.' + k)}</td>`).join('')}</tr>`).join('')}</table></div>`;
-    case 'vlist': return `<div class="vlist">${b.items.map(([w, py, vi], j) => `<div class="vrow"><span class="vw zh">${zh(w, K + '.' + j)}</span><span class="vp">${esc(py)}</span><span class="vm">${esc(vi || '')}</span></div>`).join('')}</div>`;
+    case 'vlist': return `<div class="vlist">${b.items.map(([w, py, vi, lv], j) => `<div class="vrow"><span class="vw zh">${zh(w, K + '.' + j)}</span><span class="vp">${esc(py)}</span><span class="vm">${esc((vi || '').replace(' (Claude dịch)', ''))}${/\(Claude dịch\)/.test(vi || '') ? ' <i class="vcl">Claude dịch</i>' : ''}${lv ? ` <b class="vlv">HSK ${esc(lv)}</b>` : ''}</span></div>`).join('')}</div>`;
     case 'audio': return `<div class="aud"><div class="aud-h"><b>${esc(b.label)}</b></div>
         <audio controls preload="none" src="${AU(b.src)}"></audio>
         <div class="rates">${[0.75, 0.9, 1, 1.25].map(r => `<button onclick="audRate(this, ${r})" class="${r === 1 ? 'on' : ''}">${r}×</button>`).join('')}</div>
