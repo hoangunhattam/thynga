@@ -487,6 +487,8 @@ body.has-sheet #apBtn{display:block}
 .card input[type=text],.card input[type=password]{width:100%;font-size:15px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);margin:4px 0}
 .card label{font-size:13px;color:var(--muted)}
 .btn.red{background:var(--bad)}
+.cwrap{position:relative;min-width:0}.cwrap>button:first-child{width:100%;height:100%}.cwrap .cb{padding-right:26px}
+.cx{position:absolute;top:4px;right:4px;width:34px;height:34px;border:0;background:none;color:var(--muted);font-size:13px;border-radius:50%}
 .syncst{font-size:13px;margin-top:6px}
 .gap{width:7.5em;max-width:100%;border:0;border-bottom:2px solid var(--line);background:transparent;color:inherit;font:inherit;text-align:center;padding:0 4px;border-radius:0;margin:0 2px} .gap:focus{outline:0;border-color:var(--pri,#8a6fd0)} .graded .gap{opacity:1}
 </style>
@@ -1218,22 +1220,23 @@ function markSeen(id){
 }
 
 /* ================= THƯ VIỆN ================= */
-/* ---- "Đang học": bài mở gần nhất của mỗi cuốn ---- */
+/* ---- "Đang học": bài mở gần nhất của mỗi cuốn; học xong (100%) thì tự ẩn, ✕ = ẩn tay (tiến độ vẫn giữ) ---- */
+function hideCur(b){ const last = LS.get('last', {}); delete last[b]; LS.set('last', last); const y = scrollY; if (CUR || $('#hdr').textContent !== 'Ôn Thi HSK7-9') renderDrawer(); else { viewLibrary(); scrollTo(0, y); } }
 function currentList(){
   const last = LS.get('last', {}), out = [];
-  for (const b of READER.books) { const id = last[b.id]; const l = id && b.lessons.find(x => x.id === id && x.file); if (l) out.push([b, l]); }
+  for (const b of READER.books) { const id = last[b.id]; const l = id && b.lessons.find(x => x.id === id && x.file); if (l && lessonProg(b.id+'/'+l.id) < 1) out.push([b, l]); }
   const t = LS.get('lastT', {}); return out.sort((x, y) => (t[y[0].id] || 0) - (t[x[0].id] || 0));
 }
 function contCard([b, l], cls = 'cont'){
   const k = b.id+'/'+l.id, v = lessonProg(k), on = CUR && CUR.book === b.id && CUR.id === l.id;
-  return `<button class="${cls} ${on?'on':''}" onclick="go('#/${b.id}/${l.id}')">
+  return `<div class="cwrap"><button class="${cls} ${on?'on':''}" onclick="go('#/${b.id}/${l.id}')">
     <span class="cb">${esc(b.short)}</span>
     <span class="ct zh">${l.no ? '第'+l.no+'课　' : ''}${esc(l.title)}</span>
-    <span class="pgrow" style="margin:6px 0 0">${pgBar(v)}<b>${pct(v)}</b></span></button>`;
+    <span class="pgrow" style="margin:6px 0 0">${pgBar(v)}<b>${pct(v)}</b></span></button><button class="cx" title="Bỏ khỏi Đang học" aria-label="Bỏ khỏi Đang học" onclick="hideCur('${b.id}')">✕</button></div>`;
 }
 function renderDrawer(){
   const cur = currentList();
-  let h = `<h3>ĐANG HỌC</h3>` + (cur.length ? cur.map(x => contCard(x, 'dcont')).join('') : '<p class="lead" style="padding:0 8px">Chưa mở bài nào.</p>');
+  let h = `<h3>ĐANG HỌC</h3>` + (cur.length ? cur.map(x => contCard(x, 'dcont')).join('') : '<p class="lead" style="padding:0 8px">Không có bài nào đang học dở.</p>');
   if (CUR) h += `<h3>✎ ĐÁNH DẤU BÀI NÀY (${Object.keys(GROUPS).length})</h3>${notesHtml()}`;
   $('#drawerLesson').innerHTML = h;
   if (CUR) fillThumbs($('#drawerLesson'), GROUPS);
@@ -1323,7 +1326,7 @@ function rerender(first){
   applySettings(); restoreAnswers(); setupCard(); renderNotesPanel(); calcProgress();
   $('#bar').hidden = !$$('.r p[data-say]').length; $('#bar').classList.add('mini');
   $('#barSp').textContent = S.rate + '×';
-  $('#doneBtn').onclick = () => { const d = LS.get('done', {}); d[dkey] = !d[dkey]; LS.set('done', d); rerender(); };
+  $('#doneBtn').onclick = () => { const d = LS.get('done', {}); d[dkey] = !d[dkey]; LS.set('done', d); rerender(); renderDrawer(); };
   $$('[data-t]').forEach(c => c.onclick = () => document.getElementById(c.dataset.t).scrollIntoView({ behavior: 'smooth' }));
   const io = new IntersectionObserver(es => es.forEach(en => {
     if (en.isIntersecting) { $$('[data-t]').forEach(c => c.classList.toggle('on', c.dataset.t === en.target.id)); markSeen(en.target.id); }
