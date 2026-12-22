@@ -73,5 +73,56 @@ READER.books = [
       { id: "bt19", no: 19, unit: "美丽家园", title: "无阳光的深海世界", file: "data/hsk6a/bt19.js" },
       { id: "bt20", no: 20, unit: "美丽家园", title: "金鸡窝", file: "data/hsk6a/bt20.js" }
     ]
+  },
+  {
+    id: "hsk6b", title: "HSK标准教程 6（下）· Giáo trình", short: "HSK6 下 · Giáo trình",
+    lessons: [
+      { id: "gk21", no: 21, unit: "趣味世界", title: "未来商店", file: "data/hsk6b/gk21.js" },
+      { id: "gk22", no: 22, unit: "趣味世界", title: "2050年的汽车什么样？", file: "data/hsk6b/gk22.js" },
+      { id: "gk23", no: 23, unit: "趣味世界", title: "大数据时代", file: "data/hsk6b/gk23.js" },
+      { id: "gk24", no: 24, unit: "趣味世界", title: "体育明星们的离奇遭遇", file: "data/hsk6b/gk24.js" },
+      { id: "gk25", no: 25, unit: "经典阅读", title: "草船借箭", file: "data/hsk6b/gk25.js" },
+      { id: "gk26", no: 26, unit: "经典阅读", title: "奇异的灯光", file: "data/hsk6b/gk26.js" },
+      { id: "gk27", no: 27, unit: "经典阅读", title: "完璧归赵", file: "data/hsk6b/gk27.js" },
+      { id: "gk28", no: 28, unit: "经典阅读", title: "高山流水遇知音", file: "data/hsk6b/gk28.js" },
+      { id: "gk29", no: 29, unit: "人体探秘", title: "“笑”的备忘录", file: "data/hsk6b/gk29.js" },
+      { id: "gk30", no: 30, unit: "人体探秘", title: "你睡好了吗？", file: "data/hsk6b/gk30.js" },
+      { id: "gk31", no: 31, unit: "人体探秘", title: "运动的学问", file: "data/hsk6b/gk31.js" },
+      { id: "gk32", no: 32, unit: "人体探秘", title: "有时不妨悲伤", file: "data/hsk6b/gk32.js" },
+      { id: "gk33", no: 33, unit: "古今博览", title: "怀念慢生活", file: "data/hsk6b/gk33.js" },
+      { id: "gk34", no: 34, unit: "古今博览", title: "为文物而生的人", file: "data/hsk6b/gk34.js" },
+      { id: "gk35", no: 35, unit: "古今博览", title: "走近木版年画", file: "data/hsk6b/gk35.js" },
+      { id: "gk36", no: 36, unit: "古今博览", title: "中国古代书院", file: "data/hsk6b/gk36.js" },
+      { id: "gk37", no: 37, unit: "热点追踪", title: "警察的故事", file: "data/hsk6b/gk37.js" },
+      { id: "gk38", no: 38, unit: "热点追踪", title: "慧眼捕捉商机", file: "data/hsk6b/gk38.js" },
+      { id: "gk39", no: 39, unit: "热点追踪", title: "互联网时代的生活", file: "data/hsk6b/gk39.js" },
+      { id: "gk40", no: 40, unit: "热点追踪", title: "人类超能力会改变世界纪录吗？", file: "data/hsk6b/gk40.js" }
+    ]
+  },
+  {
+    id: "hsk6b-bt", title: "HSK标准教程 6（下）练习册 · Sách bài tập", short: "HSK6 下 · Bài tập",
+    lessons: [
+      { id: "bt21", no: 21, unit: "趣味世界", title: "未来商店", file: "data/hsk6b/bt21.js" },
+      { id: "bt22", no: 22, unit: "趣味世界", title: "2050年的汽车什么样？", file: "data/hsk6b/bt22.js" },
+      { id: "bt23", no: 23, unit: "趣味世界", title: "大数据时代", file: "data/hsk6b/bt23.js" },
+      { id: "bt24", no: 24, unit: "趣味世界", title: "体育明星们的离奇遭遇", file: "data/hsk6b/bt24.js" },
+      { id: "bt25", no: 25, unit: "经典阅读", title: "草船借箭", file: "data/hsk6b/bt25.js" },
+      { id: "bt26", no: 26, unit: "经典阅读", title: "奇异的灯光", file: "data/hsk6b/bt26.js" },
+      { id: "bt27", no: 27, unit: "经典阅读", title: "完璧归赵", file: "data/hsk6b/bt27.js" },
+      { id: "bt28", no: 28, unit: "经典阅读", title: "高山流水遇知音", file: "data/hsk6b/bt28.js" },
+      { id: "bt29", no: 29, unit: "人体探秘", title: "“笑”的备忘录", file: "data/hsk6b/bt29.js" },
+      { id: "bt30", no: 30, unit: "人体探秘", title: "你睡好了吗？", file: "data/hsk6b/bt30.js" },
+      { id: "bt31", no: 31, unit: "人体探秘", title: "运动的学问", file: "data/hsk6b/bt31.js" },
+      { id: "bt32", no: 32, unit: "人体探秘", title: "有时不妨悲伤", file: "data/hsk6b/bt32.js" },
+      { id: "bt33", no: 33, unit: "古今博览", title: "怀念慢生活", file: "data/hsk6b/bt33.js" },
+      { id: "bt34", no: 34, unit: "古今博览", title: "为文物而生的人", file: "data/hsk6b/bt34.js" },
+      { id: "bt35", no: 35, unit: "古今博览", title: "走近木版年画", file: "data/hsk6b/bt35.js" },
+      { id: "bt36", no: 36, unit: "古今博览", title: "中国古代书院", file: "data/hsk6b/bt36.js" },
+      { id: "bt37", no: 37, unit: "热点追踪", title: "警察的故事", file: "data/hsk6b/bt37.js" },
+      { id: "bt38", no: 38, unit: "热点追踪", title: "慧眼捕捉商机", file: "data/hsk6b/bt38.js" },
+      { id: "bt39", no: 39, unit: "热点追踪", title: "互联网时代的生活", file: "data/hsk6b/bt39.js" },
+      { id: "bt40", no: 40, unit: "热点追踪", title: "人类超能力会改变世界纪录吗？", file: "data/hsk6b/bt40.js" },
+      { id: "mn", no: 0, unit: "附录", title: "HSK（六级）模拟试卷", file: "data/hsk6b/mn.js" }
+    ]
   }
 ];
