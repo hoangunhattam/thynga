@@ -496,16 +496,23 @@ body.has-sheet #apBtn{display:block}
   .wrap,body.focus .wrap{max-width:none;padding-left:28px;padding-right:28px}
   #main:has(>.card){columns:2;column-gap:14px} #main:has(>.card)>.card{break-inside:avoid;margin:0 0 14px} #main:has(>.card)>h2{column-span:all;margin-bottom:14px!important}   /* Cài đặt: 2 cột */
 }
+@media (min-width:1280px){ .layout.inlesson .wrap{padding-left:40px;padding-right:40px} }
+@media (min-width:900px) and (max-width:1279px){   /* iPad ngang, cửa sổ vừa: mục lục gọn lại để bài đọc rộng hơn */
+  .layout.inlesson{grid-template-columns:196px minmax(0,1fr)} .layout.inlesson aside.side{padding:14px 8px}
+  .layout.inlesson .nav-i{font-size:15px;padding:9px 8px}
+  .layout.inlesson .wrap{padding-left:28px;padding-right:28px} #bar{left:calc(50% + 98px)}
+}
 @media (min-width:900px){
-  .wrap,body.focus .wrap{padding-left:40px;padding-right:40px}
+  .layout:not(.inlesson) .wrap,body.focus .wrap{padding-left:40px;padding-right:40px}
   .hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:center;padding:28px}
   .hero .stats{margin-top:0} .hero .stats button{padding:16px 6px} .hero .stats b{font-size:26px}
   .sect{margin-top:30px}
-  .contgrid,.lgrid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+  .contgrid,.lgrid{grid-template-columns:repeat(3,1fr);gap:12px}
   .libtop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px;align-items:stretch}
   .libtop .bookcard{margin:0}
   .layout:not(.inlesson) .nbgrid{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
 }
+@media (min-width:1100px){ .contgrid,.lgrid{grid-template-columns:repeat(4,1fr)} }
 </style>
 </head>
 <body>
