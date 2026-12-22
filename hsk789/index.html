@@ -1028,7 +1028,7 @@ function toggleSave(){
    - Không có file → giọng máy (ưu tiên Xiaoxiao), không tua được */
 READER.dur = READER.dur || {};
 const player = new Audio(); player.preload = 'auto';
-const AUD = { list: [], i: -1, mode: 'lesson', tts: false, dragging: false };
+const AUD = { list: [], i: -1, mode: 'lesson', tts: false, dragging: false, tok: 0 };  // tok: đổi mỗi lần dừng/phát mới → bỏ qua callback cũ
 let zhVoice = null;
 function pickVoice(){
   const v = speechSynthesis.getVoices();
@@ -1037,11 +1037,18 @@ function pickVoice(){
 if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
 function ttsFallback(text, done){
   if (!('speechSynthesis' in window)) return done && done();
-  speechSynthesis.cancel(); AUD.tts = true;
+  const tok = ++AUD.tok; speechSynthesis.cancel(); AUD.tts = true;
   const u = new SpeechSynthesisUtterance(text); u.lang = 'zh-CN'; u.rate = 0.95 * S.rate; if (zhVoice) u.voice = zhVoice;
-  u.onend = u.onerror = () => { AUD.tts = false; done && done(); }; speechSynthesis.speak(u);
+  // cancel() cũng bắn onend/onerror → chỉ chạy tiếp nếu chưa bị dừng
+  u.onend = u.onerror = () => { if (tok !== AUD.tok) return; AUD.tts = false; done && done(); }; speechSynthesis.speak(u);
 }
+/* File nghe nặng để ở repo riêng (mỗi bộ sách 1 repo, cùng tên miền GitHub Pages) để web chính luôn nhẹ.
+   AU('audio/hsk6a/...') → 'https://hoangunhattam.github.io/thynga-audio/audio/hsk6a/...' */
+const AUDIO_HOST_URL = 'https://hoangunhattam.github.io/thynga-audio/';  // mọi file nghe nằm ở repo thynga-audio
+const AUDIO_HOST = { thoidai2: AUDIO_HOST_URL, hsk6a: AUDIO_HOST_URL, hsk6b: AUDIO_HOST_URL };
+const AU = p => { const m = /^audio\/([^/]+)\//.exec(p || ''); return m && AUDIO_HOST[m[1]] ? AUDIO_HOST[m[1]] + p : p; };
 function playOne(src, text, done, offset){
+  src = AU(src);
   player.onended = player.onerror = null; player.pause(); AUD.tts = false;
   if ('speechSynthesis' in window) speechSynthesis.cancel();
   if (!src) return ttsFallback(text, done);
@@ -1122,7 +1129,7 @@ function cycleRate(){
   player.playbackRate = S.rate; $('#barSp').textContent = S.rate + '×';
 }
 function stopAll(){
-  player.pause(); player.onended = null; if ('speechSynthesis' in window) speechSynthesis.cancel();
+  AUD.tok++; player.pause(); player.onended = player.onerror = null; if ('speechSynthesis' in window) speechSynthesis.cancel();
   AUD.i = -1; AUD.tts = false; $$('.speaking').forEach(x => x.classList.remove('speaking'));
   const bar = $('#bar'); bar.classList.add('mini'); bar.hidden = !CUR || !$$('.r p[data-say]').length;
 }
@@ -1240,7 +1247,7 @@ async function viewLesson(bookId, lessonId){
   const meta = book && book.lessons.find(l => l.id === lessonId);
   if (!meta || !meta.file) return viewLibrary();
   $('#main').innerHTML = '<p class="lead">Đang tải…</p>';
-  try { await loadScript(meta.file); if (meta.audio) await loadScript(`audio/${bookId}/${lessonId}/dur.js`).catch(() => {}); } catch(e) { $('#main').innerHTML = `<p class="lead">${esc(e.message)}</p>`; return; }
+  try { await loadScript(meta.file); if (meta.audio) await loadScript(AU(`audio/${bookId}/${lessonId}/dur.js`)).catch(() => {}); } catch(e) { $('#main').innerHTML = `<p class="lead">${esc(e.message)}</p>`; return; }
   const L = READER.lessons[bookId+'/'+lessonId]; CUR = L; L.hasAudio = !!meta.audio; L.unit = L.unit || meta.unit; LS.set('book', bookId);
   const last = LS.get('last', {}); last[bookId] = lessonId; LS.set('last', last); const lt = LS.get('lastT', {}); lt[bookId] = Date.now(); LS.set('lastT', lt);
   loadMarks(); loadVocab();
@@ -1293,7 +1300,7 @@ function renderBlock(b, sid, i){
     case 'table': return `<div class="tblwrap"><table class="btab">${b.rows.map((r, j) => `<tr>${r.map((c, k) => `<td>${zh(c, K + '.' + j + '.' + k)}</td>`).join('')}</tr>`).join('')}</table></div>`;
     case 'vlist': return `<div class="vlist">${b.items.map(([w, py, vi], j) => `<div class="vrow"><span class="vw zh">${zh(w, K + '.' + j)}</span><span class="vp">${esc(py)}</span><span class="vm">${esc(vi || '')}</span></div>`).join('')}</div>`;
     case 'audio': return `<div class="aud"><div class="aud-h"><b>${esc(b.label)}</b></div>
-        <audio controls preload="none" src="${b.src}"></audio>
+        <audio controls preload="none" src="${AU(b.src)}"></audio>
         <div class="rates">${[0.75, 0.9, 1, 1.25].map(r => `<button onclick="audRate(this, ${r})" class="${r === 1 ? 'on' : ''}">${r}×</button>`).join('')}</div>
         ${b.script ? `<details class="key script"><summary>Lời thoại (录音文本)</summary><div class="zh">${b.script.split('\n').filter(Boolean).map(x => `<p class="sp">${zh(x, K + '.s')}</p>`).join('')}</div></details>` : ''}</div>`;
     case 'img': return `<img class="pageimg" src="${b.src}" loading="lazy" alt="">`;
