@@ -491,6 +491,21 @@ body.has-sheet #apBtn{display:block}
 .cx{position:absolute;top:4px;right:4px;width:34px;height:34px;border:0;background:none;color:var(--muted);font-size:13px;border-radius:50%}
 .syncst{font-size:13px;margin-top:6px}
 .gap{width:7.5em;max-width:100%;border:0;border-bottom:2px solid var(--line);background:transparent;color:inherit;font:inherit;text-align:center;padding:0 4px;border-radius:0;margin:0 2px} .gap:focus{outline:0;border-color:var(--pri,#8a6fd0)} .graded .gap{opacity:1}
+/* ================= MÀN HÌNH RỘNG (máy tính, iPad ngang) ================= */
+@media (min-width:700px){   /* iPad dọc trở lên: dùng hết bề ngang */
+  .wrap,body.focus .wrap{max-width:none;padding-left:28px;padding-right:28px}
+  #main:has(>.card){columns:2;column-gap:14px} #main:has(>.card)>.card{break-inside:avoid;margin:0 0 14px} #main:has(>.card)>h2{column-span:all;margin-bottom:14px!important}   /* Cài đặt: 2 cột */
+}
+@media (min-width:900px){
+  .wrap,body.focus .wrap{padding-left:40px;padding-right:40px}
+  .hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:center;padding:28px}
+  .hero .stats{margin-top:0} .hero .stats button{padding:16px 6px} .hero .stats b{font-size:26px}
+  .sect{margin-top:30px}
+  .contgrid,.lgrid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+  .libtop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px;align-items:stretch}
+  .libtop .bookcard{margin:0}
+  .layout:not(.inlesson) .nbgrid{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+}
 </style>
 </head>
 <body>
@@ -1268,11 +1283,11 @@ function viewLibrary(){
       </div>
     </section>`;
   if (conts.length) h += `<div class="sect">Tiếp tục học</div><div class="contgrid">${conts.map(x => contCard(x)).join('')}</div>`;
-  h += `<div class="sect">Thư viện</div>
+  h += `<div class="sect">Thư viện</div><div class="libtop">
     <select class="book" id="bookSel">${READER.books.map(b => `<option value="${b.id}" ${b.id===book.id?'selected':''}>${esc(b.short)} · ${pct(bookProg(b))}</option>`).join('')}</select>
     <div class="bookcard"><div class="zh" style="font-size:17px">${esc(book.title)}</div>
       <div class="pgrow">${pgBar(bp)}<b>${pct(bp)}</b></div>
-      <div class="note" style="margin:0">${nDone}/${book.lessons.length} bài đã học xong · ${book.lessons.filter(l => l.file).length} bài đã nhập</div></div>`;
+      <div class="note" style="margin:0">${nDone}/${book.lessons.length} bài đã học xong · ${book.lessons.filter(l => l.file).length} bài đã nhập</div></div></div>`;
   if (!book.lessons.length) h += `<p class="lead">Chưa nhập bài nào cho sách này.</p>`;
   let unit = '', open = false;
   for (const l of book.lessons) {
