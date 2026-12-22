@@ -445,7 +445,7 @@ body.has-sheet #apBtn{display:block}
 #ansPanel{position:fixed;right:0;bottom:0;left:0;z-index:52;background:var(--card);border-top:1px solid var(--line);border-radius:20px 20px 0 0;box-shadow:0 -10px 34px rgba(0,0,0,.22);
   padding:12px 14px calc(14px + env(safe-area-inset-bottom));max-height:70vh;overflow:auto;transform:translateY(110%);transition:transform .2s}
 #ansPanel.show{transform:none}
-@media (min-width:900px){ #ansPanel{left:auto;top:63px;width:340px;max-height:none;border-radius:0;border-top:0;border-left:1px solid var(--line);transform:translateX(105%)} body.ap-open .layout{margin-right:340px} } @media (min-width:900px) and (max-width:1320px){ body.ap-open .layout{grid-template-columns:minmax(0,1fr)!important} body.ap-open #side,body.ap-open #notesSide{display:none!important} }
+@media (min-width:900px){ #ansPanel{left:auto;top:63px;width:340px;max-height:none;border-radius:0;border-top:0;border-left:1px solid var(--line);transform:translateX(105%)} body.ap-open .layout{margin-right:340px} } @media (min-width:1321px){ body.ap-open .layout{grid-template-columns:260px minmax(0,1fr)!important} body.ap-open #notesSide{display:none!important} } @media (min-width:900px) and (max-width:1320px){ body.ap-open .layout{grid-template-columns:minmax(0,1fr)!important} body.ap-open #side,body.ap-open #notesSide{display:none!important} }
 .ap-top{display:flex;justify-content:space-between;align-items:center;font-family:var(--zh);font-size:17px}
 .ap-top .x{border:0;background:none;font-size:24px;color:var(--muted)}
 .ap-g{display:flex;justify-content:space-between;font-size:14px;font-weight:700;color:var(--brand);margin:14px 0 6px;border-bottom:1px solid var(--line);padding-bottom:4px}
