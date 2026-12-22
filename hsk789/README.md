@@ -25,3 +25,9 @@ Cài đặt → Đồng bộ (GitHub): dán token có quyền **gist** trên m�
 - Chuột: giữ & kéo qua chữ · Apple Pencil: rê bút qua chữ · Ngón tay: chạm 1 từ → chọn màu trong popup
 - Thả ra → mở bảng ghi chú: viết tay (bút/ngón tay/chuột, có tẩy, hoàn tác) + gõ chữ
 - Kiểu đánh dấu mặc định: nút 🖍 trên thanh tiêu đề · Toàn màn hình: nút ⛶ (Esc để thoát)
+
+## File nghe
+Mọi file nghe nằm ở repo `thynga-audio` (`audio/<sách>/<bài>/…`). Sách mới: thêm id vào `AUDIO_HOST` trong `index.html`.
+- `dingshi` (顶石中文), `chengyu` (成语故事): giọng 晓晓 cho 课文/故事
+- `mn1` (đề 北语): file nghe gốc của sách, cắt theo cụm câu (`t1`–`t7` = nghe, `k92`–`k98` = dịch nói + khẩu ngữ)
+- `mn2` (đề 北大): sách không kèm file nghe, đọc bằng giọng 晓晓 · 云希 theo 听力材料

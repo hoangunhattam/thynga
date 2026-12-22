@@ -457,6 +457,9 @@ body.has-sheet #apBtn{display:block}
 .ap-r button.bad{background:var(--bad);color:#fff;border-color:var(--bad)}
 .ap-score{margin:12px 0 4px;font-size:16px}
 
+.r p.raw{font-family:inherit;font-size:calc(var(--fs) * .85);line-height:1.75;margin:8px 0}
+.letters{display:flex;flex-wrap:wrap;gap:8px} .letters .opt{width:auto;margin:0;padding:8px 12px}
+.flow{display:flex;gap:8px;align-items:center;font-size:14.5px;background:var(--brand-l);border-radius:10px;padding:10px 12px;margin:0 0 14px;cursor:pointer}
 .btab{width:100%;border-collapse:collapse;margin:10px 0 16px;background:var(--card);font-family:var(--zh);font-size:calc(var(--fs) * .82);line-height:1.7}
 .btab td{border:1px solid var(--line);padding:8px 10px;vertical-align:top}
 .btab td:first-child{min-width:4.2em}
@@ -1072,7 +1075,7 @@ function ttsFallback(text, done){
 /* File nghe nặng để ở repo riêng (mỗi bộ sách 1 repo, cùng tên miền GitHub Pages) để web chính luôn nhẹ.
    AU('audio/hsk6a/...') → 'https://hoangunhattam.github.io/thynga-audio/audio/hsk6a/...' */
 const AUDIO_HOST_URL = 'https://hoangunhattam.github.io/thynga-audio/';  // mọi file nghe nằm ở repo thynga-audio
-const AUDIO_HOST = { thoidai2: AUDIO_HOST_URL, hsk6a: AUDIO_HOST_URL, hsk6b: AUDIO_HOST_URL };
+const AUDIO_HOST = { thoidai2: AUDIO_HOST_URL, hsk6a: AUDIO_HOST_URL, hsk6b: AUDIO_HOST_URL, dingshi: AUDIO_HOST_URL, chengyu: AUDIO_HOST_URL, mn1: AUDIO_HOST_URL, mn2: AUDIO_HOST_URL };
 const AU = p => { const m = /^audio\/([^/]+)\//.exec(p || ''); return m && AUDIO_HOST[m[1]] ? AUDIO_HOST[m[1]] + p : p; };
 function playOne(src, text, done, offset){
   src = AU(src);
@@ -1258,7 +1261,7 @@ function viewLibrary(){
     if (l.unit !== unit) { if (open) h += '</div>'; unit = l.unit; h += `<div class="unit">${esc(unit)}</div><div class="lgrid">`; open = true; }
     const ready = !!l.file, k = book.id+'/'+l.id, v = lessonProg(k);
     h += `<button class="lesson" ${ready?'':'disabled'} onclick="location.hash='#/${book.id}/${l.id}'">
-      <span class="no">${l.no || '复'}</span>
+      <span class="no">${l.no || l.mk || '复'}</span>
       <span class="lp"><span class="tt">${l.no ? '第'+l.no+'课　' : ''}${esc(l.title)}</span>${ready ? pgBar(v) : ''}</span>
       <span class="st">${ready ? (done[k] ? '<span class="done">✓ Xong</span>' : pct(v)) : 'chưa nhập'}</span></button>`;
   }
@@ -1293,6 +1296,7 @@ function rerender(first){
     ${navs.map(([id, n]) => `<button class="nav-i" data-t="${id}">${esc(n)}</button>`).join('')}
     ${L.sections.some(x => x.id === 's-kewen') ? `<h4>Âm thanh</h4><button class="nav-i" onclick="playFrom(0,'lesson')">▶ Nghe 课文 ${L.hasAudio ? '(晓晓)' : '(giọng máy)'}</button>` : ''}`;
   let h = `<div class="chips">${navs.map(([id, n]) => `<button class="chip" data-t="${id}">${esc(n)}</button>`).join('')}</div><div class="r">`;
+  if (L.exam) h += `<label class="flow"><input type="checkbox" ${LS.get('examflow', false) ? 'checked' : ''} onchange="LS.set('examflow', this.checked)"> Nghe liền mạch như thi thật (hết cụm này tự sang cụm sau)</label>`;
   for (const s of L.sections) h += `<section class="sec" id="${s.id}">${s.blocks.map((b, i) => renderBlock(b, s.id, i)).join('')}</section>`;
   if (L.idioms && L.idioms.length) h += renderIdioms(L);
   h += `<div style="text-align:center;margin:30px 0">
@@ -1316,6 +1320,8 @@ addEventListener('scroll', () => { if (CUR) LS.set('pos_'+CUR.book+'/'+CUR.id, s
 
 /* ---------- Vẽ khối ---------- */
 const LET = 'ABCDEFGH';
+/* 题解 của sách (nếu có) */
+const expHtml = (b, K) => b.exp ? `<details class="key"><summary>题解</summary><div class="zh">${zh(b.exp, K + '.e')}</div></details>` : '';
 function renderBlock(b, sid, i){
   const K = `${sid}-${i}`;
   switch (b.t) {
@@ -1334,8 +1340,18 @@ function renderBlock(b, sid, i){
     case 'p0': return `<div class="p0">${zh(b.text, K)}</div>`;
     case 'key': return `<details class="key"${b.open ? ' open' : ''}><summary>Xem đáp án</summary><div class="zh">${esc(b.text)}</div></details>`;
     case 'open1': return `<div class="q" data-q="${b.id}" data-type="open"><div class="stem">${b.id.split('-')[1]}. ${zh(b.stem, K)}</div>
-        <textarea placeholder="Viết câu trả lời…" oninput="saveAns(this);cnt(this)"></textarea><div class="cnt">0 字</div></div>`;
-    case 'tf1': return `<div class="q" data-q="${b.id}" data-type="tf"><div class="tfrow"><div class="bs"><button class="tfb" data-v="1" data-i="0" onclick="tfPick(this);checkTF(this, [${b.ans}])">√</button><button class="tfb" data-v="0" data-i="0" onclick="tfPick(this);checkTF(this, [${b.ans}])">×</button></div><div>${b.id.split('-')[1]}. ${zh(b.stem, K)}</div></div><div class="fb"></div></div>`;
+        <textarea placeholder="Viết câu trả lời…" oninput="saveAns(this);cnt(this)"></textarea><div class="cnt">0 字</div>
+        ${b.ans ? `<details class="key"><summary>Xem đáp án</summary><div class="zh">${zh(b.ans, K + '.a')}</div></details>` : ''}${expHtml(b, K)}</div>`;
+    /* --- khối cho đề thi HSK 7–9 --- */
+    case 'raw': return `<p class="raw">${esc(b.text)}</p>`;
+    case 'key2': return `<details class="key"><summary>${esc(b.label)}</summary><div class="zh">${esc(b.text)}</div></details>`;
+    case 'fill1': return `<div class="q" data-q="${b.id}" data-type="order" data-ans="${esc(b.ans)}"><div class="stem">${b.id.split('-')[1]}. ${zh(b.stem, K)}</div>
+        <input class="ans" style="width:min(100%,260px);text-transform:none;letter-spacing:0" placeholder="Điền đáp án…" oninput="saveAns(this)">
+        <button class="btn gh" onclick="showAns(this)">Đáp án</button><div class="fb"></div>${expHtml(b, K)}</div>`;
+    case 'letter': return `<div class="q" data-q="${b.id}" data-type="mcq" data-ans="${b.ans}"><div class="stem">${b.id.split('-')[1]}.</div>
+        <div class="letters">${b.opts.map(o => `<button class="opt" data-k="${o}" onclick="pickOpt(this)"><span class="k">${o}</span></button>`).join('')}</div>
+        <div class="fb"></div>${expHtml(b, K)}</div>`;
+    case 'tf1': return `<div class="q" data-q="${b.id}" data-type="tf"><div class="tfrow"><div class="bs"><button class="tfb" data-v="1" data-i="0" onclick="tfPick(this);checkTF(this, [${b.ans}])">√</button><button class="tfb" data-v="0" data-i="0" onclick="tfPick(this);checkTF(this, [${b.ans}])">×</button></div><div>${b.id.split('-')[1]}. ${zh(b.stem, K)}</div></div><div class="fb"></div>${expHtml(b, K)}</div>`;
     case 'ex': return `<div class="ex">${esc(b.text)}</div>`;
     case 'inst': return `<div class="inst">${zh(b.text, K)}</div>`;
     case 'ul': return `<ul class="disc">${b.items.map((x, j) => `<li>${zh(x, K+'.'+j)}</li>`).join('')}</ul>`;
@@ -1345,7 +1361,7 @@ function renderBlock(b, sid, i){
       return `<div class="q" data-q="${b.id}" data-type="mcq" data-ans="${b.ans}">
         ${b.stem ? `<div class="stem">${b.id.split('-')[1]}. ${zh(b.stem, K)}</div>` : ''}
         <div class="opts ${short?'short':''}">${b.opts.map((o,j) => `<button class="opt" data-k="${LET[j]}" onclick="pickOpt(this, false, event)"><span class="k">${LET[j]}</span><span>${zh(o, K+'.'+j)}</span></button>`).join('')}</div>
-        <div class="fb"></div></div>`;
+        <div class="fb"></div>${expHtml(b, K)}</div>`;
     }
     case 'order': return `<div class="q" data-q="${b.id}" data-type="order" data-ans="${b.ans.join('|')}">
         <div class="stem">${b.id.split('-')[1]}.</div>
@@ -1376,6 +1392,14 @@ function renderBlock(b, sid, i){
   }
   return '';
 }
+/* Đề thi: bật "Nghe liền mạch" → hết cụm này tự phát cụm kế tiếp (trong cùng phần) */
+document.addEventListener('ended', e => {
+  if (e.target.tagName !== 'AUDIO' || !CUR || !CUR.exam || !LS.get('examflow', false)) return;
+  const all = [...e.target.closest('section.sec').querySelectorAll('.aud audio')], nx = all[all.indexOf(e.target) + 1];
+  if (nx) { nx.playbackRate = e.target.playbackRate; nx.closest('.aud').scrollIntoView({ behavior: 'smooth', block: 'start' }); nx.play(); }
+}, true);
+/* mỗi lúc chỉ phát một file nghe */
+document.addEventListener('play', e => { if (e.target.tagName === 'AUDIO' && e.target.closest('.aud')) { $$('.aud audio').forEach(a => { if (a !== e.target) a.pause(); }); player.pause(); } }, true);
 function audRate(btn, r){ const box = btn.closest('.aud'); box.querySelector('audio').playbackRate = r; box.querySelectorAll('.rates button').forEach(x => x.classList.toggle('on', x === btn)); }
 /* ===== 答题卡: phiếu trả lời cho sách bài tập (đề kiểu HSK, xem câu hỏi trên ảnh trang sách) ===== */
 function sheetHtml(){
