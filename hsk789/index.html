@@ -984,6 +984,7 @@ function lvBadge(e){
 }
 let popWord = null, popKey = '';
 function showPop(w, k){
+  if (!window.VIDICT) loadScript('data/vidict.js').then(() => { if (popWord === w && $('#pop').classList.contains('show')) showPop(w, k); }).catch(() => {});
   popWord = w; popKey = k || '';
   const e = LEX.get(w) || null;
   const py = (e && (e.pyG || e.py)) || (window.pinyinPro ? pinyinPro.pinyin(w) : '');
@@ -993,10 +994,13 @@ function showPop(w, k){
   if (e && e.idiom) h += '<span class="bd Ln">熟语</span>';
   if (e && e.pos) h += `<span class="bd Ln">${esc(e.pos)}</span>`;
   h += '</div><div class="pv" style="margin-top:8px">';
-  if (e && e.vi) h += `<div><span class="tag-claude">✦ Claude</span> ${esc(e.vi)}</div>`;
+  if (e && e.vi) { const cl = / \(Claude dịch\)$/.test(e.vi); h += `<div>${cl ? '<span class="tag-claude">✦ Claude dịch</span> ' : ''}${esc(e.vi.replace(/ \(Claude dịch\)$/, ''))}</div>`; }
+  // Từ điển HSK 3.0 có nghĩa Việt (data/vidict.js) — cho mọi từ chưa có nghĩa trong bài / thẻ từ
+  const dv = window.VIDICT && VIDICT[w];
   if (e && e.expl) h += `<div class="zh" style="margin-top:4px;color:var(--muted);font-size:16px">📖 ${esc(e.expl)}</div>`;
   const vh = vocabHtml(w, !!(e && e.vi)); h += vh;
-  if ((!e || (!e.vi && !e.expl)) && !vh) h += '<div style="color:var(--muted);font-size:14px">Chưa có nghĩa cho từ này.</div>';
+  if (dv && !(e && e.vi) && !vh) h += `<div>${dv[0] ? `<span class="bd Ln">${esc(dv[0])}</span> ` : ''}${esc(dv[1])}</div>`;
+  if ((!e || (!e.vi && !e.expl)) && !vh && !dv) h += '<div style="color:var(--muted);font-size:14px">Chưa có nghĩa cho từ này.</div>';
   h += `</div><div><button class="btn ${saved?'gh':''}" onclick="toggleSave()">${saved?'✓ Trong sổ từ':'⭐ Lưu sổ từ'}</button></div>`;
   if (k) {
     const g = MARKS[k] && MARKS[k].g, G = g && GROUPS[g], c = G ? G.c : '';
