@@ -300,6 +300,12 @@ body.in-lesson header .lesson-only{display:grid}
 #penBtn[data-mk="u"]{text-decoration:underline solid var(--mk-u) 3px}
 #penMenu{position:fixed;top:66px;right:120px;z-index:45;width:min(300px,92vw);background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:12px 14px;display:none}
 #penMenu.show{display:block}
+.pm-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.pm-top .x{border:0;background:var(--soft,#eee);width:32px;height:32px;border-radius:50%;font-size:18px}
+.pm-sw{display:flex;gap:6px}.pm-sw button{flex:1;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 6px;font-size:14px}
+.pm-sw button.on{background:var(--brand-l);border-color:var(--brand);color:var(--brand);font-weight:700}
+.pm-hint{font-size:12px;color:var(--muted);margin:10px 0 0}
+#penBtn.off{opacity:.75}
 .nitem{cursor:pointer}
 .nitem .nhead{display:flex;align-items:flex-start;gap:8px}
 .nitem .nhead .nw{flex:1}
@@ -574,7 +580,7 @@ const S = {
   theme: LS.get('theme', matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
   pin: LS.get('pin', false), hl: LS.get('hl', '7'),
   fs: LS.get('fs', innerWidth >= 900 ? 22 : 20), lh: LS.get('lh', 2), font: LS.get('font', 'kai'),
-  rate: LS.get('rate', 1), pen: LS.get('pen', 'u'), accent: LS.get('accent', 'lavender')
+  rate: LS.get('rate', 1), pen: LS.get('pen', 'u'), penOn: LS.get('penOn', true), accent: LS.get('accent', 'lavender')
 };
 function applySettings(){
   const d = document.documentElement;
@@ -747,16 +753,17 @@ function noteFromPop(){ let g = MARKS[popKey] && MARKS[popKey].g; if (!g) g = cr
 
 /* ---- Kéo chuột / rê bút qua chữ để đánh dấu cả cụm ---- */
 const PEN_STYLES = [['u','Gạch chân đỏ'], ['y','Tô vàng'], ['g','Tô xanh'], ['p','Tô hồng']];
-let SEL = null, suppressClick = false;
+let SEL = null, suppressClick = false, PENTAP = null;
 function rangeKeys(a, b){ const all = $$('.r .w[data-k]'); let i = all.indexOf(a), j = all.indexOf(b); if (i > j) [i, j] = [j, i]; return all.slice(i, j + 1); }
 document.addEventListener('pointerdown', e => {
   if (e.pointerType === 'touch' || (e.pointerType === 'mouse' && e.button !== 0)) return;
   const w = e.target.closest('.r .w[data-k]'); if (!w || e.target.closest('.opt,.q button')) return;
+  if (!S.penOn) { if (e.pointerType === 'pen') PENTAP = { w, x: e.clientX, y: e.clientY }; return; }
   SEL = { a: w, b: w, x: e.clientX, y: e.clientY, moved: false, pen: e.pointerType === 'pen', els: [w] };
 });
 document.addEventListener('pointermove', e => {
   if (!SEL) return;
-  if (!SEL.moved && Math.hypot(e.clientX - SEL.x, e.clientY - SEL.y) < 6) return;
+  if (!SEL.moved && Math.hypot(e.clientX - SEL.x, e.clientY - SEL.y) < (SEL.pen ? 3 : 6)) return;
   if (!SEL.moved) { SEL.moved = true; document.body.classList.add('selecting'); window.getSelection().removeAllRanges(); }
   e.preventDefault();
   const el = document.elementFromPoint(e.clientX, e.clientY); const w = el && el.closest('.r .w[data-k]');
@@ -764,16 +771,17 @@ document.addEventListener('pointermove', e => {
   else if (SEL.els.length === 1) SEL.a.classList.add('pv');
 }, { passive: false });
 document.addEventListener('pointerup', e => {
+  if (PENTAP) { const t = PENTAP; PENTAP = null; if (Math.hypot(e.clientX - t.x, e.clientY - t.y) < 10) lookupWord(t.w); }
   if (!SEL) return; const s = SEL; SEL = null; document.body.classList.remove('selecting');
   s.els.forEach(x => x.classList.remove('pv'));
-  if (!s.moved) return;                       // chỉ chạm → để sự kiện click mở popup tra từ
+  if (!s.moved) { if (s.pen) lookupWord(s.a); return; }   // chạm bút → tra từ; chuột → để click mở popup
   suppressClick = true; setTimeout(() => suppressClick = false, 400);
   const g = createGroup(s.els.map(x => x.dataset.k), S.pen);
   openNote(g);
 });
 document.addEventListener('pointercancel', () => { if (SEL) { SEL.els.forEach(x => x.classList.remove('pv')); SEL = null; document.body.classList.remove('selecting'); } });
 // Apple Pencil trên iPad: chặn cuộn trang khi bút chạm vào chữ (ngón tay vẫn cuộn bình thường)
-const isStylus = e => [...e.touches].some(t => t.touchType === 'stylus');
+const isStylus = e => S.penOn && [...e.touches].some(t => t.touchType === 'stylus');
 document.addEventListener('touchstart', e => { if (isStylus(e) && e.target.closest('.r')) e.preventDefault(); }, { passive: false });
 document.addEventListener('touchmove', e => { if (isStylus(e) && (e.target.closest('.r') || e.target.closest('canvas'))) e.preventDefault(); }, { passive: false });
 
@@ -783,14 +791,14 @@ const INK_COLORS = ['#1f2937', '#dc2626', '#2563eb', '#1F7D3A'];
 function openNote(g){
   const G = GROUPS[g]; if (!G) return;
   hidePop();
-  NOTE = { g, ink: JSON.parse(JSON.stringify(G.ink || [])), ih: G.ih || 420, color: NOTE ? NOTE.color : INK_COLORS[0], width: NOTE ? NOTE.width : 2.4, erase: false, penSeen: false };
+  NOTE = { g, ink: JSON.parse(JSON.stringify(G.ink || [])), ih: G.ih || 420, color: LS.get('inkColor', INK_COLORS[0]), width: LS.get('inkW', 2.4), erase: false, penSeen: false };
   $('#sheet').innerHTML = `
     <div class="sh-top"><div class="sh-q zh"><span class="w" data-mk="${G.c}">${esc(G.text)}</span></div><button class="x" onclick="closeNote()">×</button></div>
     <div class="sh-row"><span class="mklbl">Kiểu:</span>${PEN_STYLES.map(([c, t]) => `<button class="mk ${c} ${G.c===c?'on':''}" title="${t}" onclick="setGroupColor('${g}','${c}');openNote('${g}')">${c==='u'?'U':''}</button>`).join('')}
       <button class="btn gh" style="margin:0 0 0 auto" onclick="jumpTo('${G.keys[0]}', true)">↪ Tới chỗ đánh dấu</button></div>
     <div class="sh-row tools">
       ${INK_COLORS.map(c => `<button class="ink ${NOTE.color===c && !NOTE.erase?'on':''}" style="background:${c}" onclick="inkTool('${c}')"></button>`).join('')}
-      <select class="pk" onchange="NOTE.width=+this.value" title="Độ dày">${[[1.6,'Mảnh'],[2.4,'Vừa'],[4,'Đậm']].map(([v,t]) => `<option value="${v}" ${NOTE.width==v?'selected':''}>${t}</option>`).join('')}</select>
+      <select class="pk" onchange="NOTE.width=+this.value;LS.set('inkW',NOTE.width)" title="Độ dày">${[[1.6,'Mảnh'],[2.4,'Vừa'],[4,'Đậm']].map(([v,t]) => `<option value="${v}" ${NOTE.width==v?'selected':''}>${t}</option>`).join('')}</select>
       <button class="tb ${NOTE.erase?'on':''}" onclick="inkTool('erase')" title="Tẩy nét">⌫ Tẩy</button>
       <button class="tb" onclick="inkUndo()" title="Hoàn tác">↶</button>
       <button class="tb" onclick="inkClear()" title="Xoá hết nét">🗑</button>
@@ -811,7 +819,7 @@ function saveNoteSheet(show){
   applyGroupDom(NOTE.g); saveMarks();
   if (show) { $('#noteSaved').textContent = '✓ Đã lưu'; setTimeout(() => closeNote(false), 350); }
 }
-function inkTool(c){ if (c === 'erase') NOTE.erase = !NOTE.erase; else { NOTE.color = c; NOTE.erase = false; } $$('#sheet .ink').forEach(b => b.classList.toggle('on', !NOTE.erase && b.style.background && rgbEq(b.style.background, NOTE.color))); $$('#sheet .tb')[0].classList.toggle('on', NOTE.erase); }
+function inkTool(c){ if (c === 'erase') NOTE.erase = !NOTE.erase; else { NOTE.color = c; NOTE.erase = false; LS.set('inkColor', c); } $$('#sheet .ink').forEach(b => b.classList.toggle('on', !NOTE.erase && b.style.background && rgbEq(b.style.background, NOTE.color))); $$('#sheet .tb')[0].classList.toggle('on', NOTE.erase); }
 const rgbEq = (rgb, hex) => { const m = rgb.match(/\d+/g); return m && '#' + m.slice(0,3).map(x => (+x).toString(16).padStart(2,'0')).join('') === hex.toLowerCase(); };
 function inkUndo(){ NOTE.ink.pop(); drawPad(); }
 function inkClear(){ if (NOTE.ink.length && confirm('Xoá hết nét viết tay?')) { NOTE.ink = []; drawPad(); } }
@@ -850,8 +858,14 @@ function setupPad(){
     if (!cur) return; e.preventDefault();
     const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
     if (cur === 'erase') { evs.forEach(x => eraseAt(pt(x))); return; }
-    for (const x of evs) cur[2].push(...pt(x));
-    drawPad();
+    const ctx = c.getContext('2d'), sc = c.clientWidth / 1000 * (devicePixelRatio || 1), p = cur[2];
+    for (const x of evs) {
+      p.push(...pt(x)); const i = p.length - 3; if (i < 3) continue;
+      ctx.strokeStyle = cur[0]; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.lineWidth = Math.max(0.6, cur[1] * (0.45 + p[i + 2] / 100)) * sc * 2.2;
+      ctx.beginPath(); ctx.moveTo(p[i - 3] * sc, p[i - 2] * sc); ctx.lineTo(p[i] * sc, p[i + 1] * sc); ctx.stroke();
+    }
+    $('#padHint').style.display = 'none';
   };
   c.onpointerup = c.onpointercancel = () => { cur = null; };
   addEventListener('resize', sizePad);
@@ -928,9 +942,15 @@ function toggleFocus(on){
 ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, () => {
   if (!document.fullscreenElement && !document.webkitFullscreenElement && document.body.classList.contains('focus')) { document.body.classList.remove('focus'); $('#fsBtn').classList.remove('on'); }
 }));
-function penMenu(){
-  const m = $('#penMenu'); m.classList.toggle('show');
-  m.innerHTML = `<div class="mklbl" style="margin-bottom:8px">Kiểu đánh dấu</div><div class="sh-row" style="margin:0">${PEN_STYLES.map(([c, t]) => `<button class="mk ${c} ${S.pen===c?'on':''}" title="${t}" onclick="S.pen='${c}';LS.set('pen','${c}');penMenu();penMenu();$('#penBtn').dataset.mk='${c}'">${c==='u'?'U':''}</button>`).join('')}</div>`;
+function setPenStyle(c){ S.pen = c; LS.set('pen', c); if (!S.penOn) setPenOn(true); penBtnState(); penMenu(true); }
+function setPenOn(v){ S.penOn = v; LS.set('penOn', v); penBtnState(); penMenu(true); }
+function penBtnState(){ const b = $('#penBtn'); if (!b) return; b.dataset.mk = S.pen; b.textContent = S.penOn ? '🖍' : '✋'; b.classList.toggle('off', !S.penOn); b.title = S.penOn ? 'Bút đánh dấu: đang bật' : 'Bút đánh dấu: đang tắt'; }
+function penMenu(keep){
+  const m = $('#penMenu'); if (!keep) m.classList.toggle('show');
+  m.innerHTML = `<div class="pm-top"><b>Bút đánh dấu</b><button class="x" onclick="event.stopPropagation();$('#penMenu').classList.remove('show')" aria-label="Đóng">×</button></div>
+    <div class="pm-sw"><button class="${S.penOn ? 'on' : ''}" onclick="event.stopPropagation();setPenOn(true)">✍️ Bật</button><button class="${S.penOn ? '' : 'on'}" onclick="event.stopPropagation();setPenOn(false)">✋ Tắt (chỉ tra từ)</button></div>
+    <div class="mklbl" style="margin:10px 0 8px">Màu / kiểu</div><div class="sh-row" style="margin:0">${PEN_STYLES.map(([c, t]) => `<button class="mk ${c} ${S.pen===c?'on':''}" title="${t}" onclick="event.stopPropagation();setPenStyle('${c}')">${c==='u'?'U':''}</button>`).join('')}</div>
+    <p class="pm-hint">${S.penOn ? 'Rê bút / chuột qua chữ để đánh dấu. Chạm 1 lần = tra từ.' : 'Bút đang tắt: chạm bút vào chữ để tra từ, kéo bút để cuộn trang.'}</p>`;
 }
 
 /* ================= DỮ LIỆU TỪ VỰNG DÙNG CHUNG (app thẻ 词汇 7–9) =================
@@ -968,12 +988,13 @@ function syncKnown(){
 function studyNotebook(){ try { const k = 'sjvocab79.options.v1'; const o = JSON.parse(localStorage.getItem(k)) || {}; o.tab = 'nb'; localStorage.setItem(k, JSON.stringify(o)); } catch(e){} location.href = 'tuvung.html'; }
 
 /* ================= POPUP TỪ ================= */
+let lastLook = 0;
+function lookupWord(sp){ if (Date.now() - lastLook < 350) return; lastLook = Date.now(); $$('.w.sel').forEach(x => x.classList.remove('sel')); sp.classList.add('sel'); showPop(sp.dataset.w, sp.dataset.k || ''); }
 document.addEventListener('click', e => {
   const sp = e.target.closest('#main .w');
   if (!sp || suppressClick) return;
   if (!e.target.closest('.r')) return;
-  $$('.w.sel').forEach(x => x.classList.remove('sel')); sp.classList.add('sel');
-  showPop(sp.dataset.w, sp.dataset.k || '');
+  lookupWord(sp);
 });
 function lvBadge(e){
   if (!e || (!e.lv && !e.vi && !e.idiom)) return '<span class="bd OUT">không có trong từ điển</span>';
@@ -1258,7 +1279,7 @@ async function viewLesson(bookId, lessonId){
   const last = LS.get('last', {}); last[bookId] = lessonId; LS.set('last', last); const lt = LS.get('lastT', {}); lt[bookId] = Date.now(); LS.set('lastT', lt);
   loadMarks(); loadVocab();
   buildLex(L);
-  $('#layout').className = 'layout inlesson'; document.body.classList.add('in-lesson'); $('#penBtn').dataset.mk = S.pen;
+  $('#layout').className = 'layout inlesson'; document.body.classList.add('in-lesson'); penBtnState();
   $('#hdr').textContent = L.no ? `第${L.no}课 ${L.title}` : L.title;
   rerender(true);
 }
