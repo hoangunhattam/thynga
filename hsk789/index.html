@@ -445,17 +445,29 @@ body.has-sheet #apBtn{display:block}
 #ansPanel{position:fixed;right:0;bottom:0;left:0;z-index:52;background:var(--card);border-top:1px solid var(--line);border-radius:20px 20px 0 0;box-shadow:0 -10px 34px rgba(0,0,0,.22);
   padding:12px 14px calc(14px + env(safe-area-inset-bottom));max-height:70vh;overflow:auto;transform:translateY(110%);transition:transform .2s}
 #ansPanel.show{transform:none}
-@media (min-width:900px){ #ansPanel{left:auto;top:63px;width:340px;max-height:none;border-radius:0;border-top:0;border-left:1px solid var(--line);transform:translateX(105%)} body.ap-open .wrap{margin-right:340px} }
+@media (min-width:900px){ #ansPanel{left:auto;top:63px;width:340px;max-height:none;border-radius:0;border-top:0;border-left:1px solid var(--line);transform:translateX(105%)} body.ap-open .layout{margin-right:340px} } @media (min-width:900px) and (max-width:1320px){ body.ap-open .layout{grid-template-columns:minmax(0,1fr)!important} body.ap-open #side,body.ap-open #notesSide{display:none!important} }
 .ap-top{display:flex;justify-content:space-between;align-items:center;font-family:var(--zh);font-size:17px}
 .ap-top .x{border:0;background:none;font-size:24px;color:var(--muted)}
-.ap-g{font-size:13px;font-weight:700;color:var(--brand);margin:12px 0 4px}
+.ap-g{display:flex;justify-content:space-between;font-size:14px;font-weight:700;color:var(--brand);margin:14px 0 6px;border-bottom:1px solid var(--line);padding-bottom:4px}
 .ap-r{display:flex;align-items:center;gap:6px;margin:4px 0}
-.ap-n{width:28px;font-size:13px;color:var(--muted);text-align:right}
+
 .ap-r button{width:36px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:14px}
 .ap-r button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
 .ap-r button.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
 .ap-r button.bad{background:var(--bad);color:#fff;border-color:var(--bad)}
-.ap-score{margin:12px 0 4px;font-size:16px}
+.ap-r button.ap-n{width:34px;border:0;background:none;font-size:13px;color:var(--muted);text-align:right;padding:0 4px 0 0}
+.ap-r button.ap-n.ok{background:none;color:var(--ok);font-weight:700} .ap-r button.ap-n.bad{background:none;color:var(--bad);font-weight:700}
+.ap-r button.ap-w{width:auto;min-width:80px;max-width:210px;padding:0 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ap-os{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;font-size:13px;color:var(--muted)}
+.ap-o{min-width:34px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:13px} .ap-o.on{background:var(--brand-l);border-color:var(--brand);color:var(--brand);font-weight:700}
+.ap-hr{height:1px;background:var(--line);margin:8px 0}
+.opt.sel{border-color:var(--brand)!important;background:var(--brand-l)!important;box-shadow:inset 0 0 0 1px var(--brand)}
+.gradebar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:center;border:1.5px dashed var(--brand);border-radius:14px;padding:12px 14px;margin:22px 0}
+.gradebar .gs{font-size:16px} .gradebar .btn{margin:0}
+.sec.hasq:not(.graded) details.key:not(.keep),.sec.hasq:not(.graded) .claude.after{display:none}
+.q.flash{outline:2px solid var(--brand)}
+.okbtn{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:8px;padding:3px 9px;font-size:13px;margin-left:6px}
+.r input:disabled,.r select:disabled{opacity:1;color:var(--text)}
 
 .r p.raw{font-family:inherit;font-size:calc(var(--fs) * .85);line-height:1.75;margin:8px 0}
 .letters{display:flex;flex-wrap:wrap;gap:8px} .letters .opt{width:auto;margin:0;padding:8px 12px}
@@ -1190,7 +1202,6 @@ function calcProgress(){
   const qs = $$('.q'); const ans = LS.get(ansKey(), {});
   const answered = qs.filter(q => { const v = ans[q.dataset.q]; return v != null && v !== '' && !(typeof v === 'object' && !Object.values(v).some(Boolean)); }).length;
   let qn = qs.length, qa = answered;
-  if (CUR.sheet) { const a = LS.get(ansKey(), {}); qn = Object.keys(CUR.sheet.ans).length; qa = Object.keys(a).filter(k => k[0] === 'q' && a[k]).length; }
   const v = Math.min(1, 0.5 * seen / navs + 0.5 * (qn ? qa / qn : 1));
   const pr = LS.get('prog', {}); if (pr[key] !== v) { pr[key] = v; LS.set('prog', pr); }
   const shown = lessonProg(key);
@@ -1305,9 +1316,9 @@ function rerender(first){
       <p class="note" style="text-align:center">Trang sách: ${esc(L.pages)} · ${esc(L.answerNote||'')}</p></div>`;
   const y = scrollY;
   $('#main').innerHTML = h;
-  applySettings(); restoreAnswers(); renderNotesPanel(); calcProgress();
+  applySettings(); restoreAnswers(); setupCard(); renderNotesPanel(); calcProgress();
   $('#bar').hidden = !$$('.r p[data-say]').length; $('#bar').classList.add('mini');
-  document.body.classList.toggle('has-sheet', !!L.sheet); if (!L.sheet) toggleSheetPanel(false); $('#barSp').textContent = S.rate + '×';
+  $('#barSp').textContent = S.rate + '×';
   $('#doneBtn').onclick = () => { const d = LS.get('done', {}); d[dkey] = !d[dkey]; LS.set('done', d); rerender(); };
   $$('[data-t]').forEach(c => c.onclick = () => document.getElementById(c.dataset.t).scrollIntoView({ behavior: 'smooth' }));
   const io = new IntersectionObserver(es => es.forEach(en => {
@@ -1338,20 +1349,21 @@ function renderBlock(b, sid, i){
         ${b.script ? `<details class="key script"><summary>Lời thoại (录音文本)</summary><div class="zh">${b.script.split('\n').filter(Boolean).map(x => `<p class="sp">${zh(x, K + '.s')}</p>`).join('')}</div></details>` : ''}</div>`;
     case 'img': return `<img class="pageimg" src="${b.src}" loading="lazy" alt="">`;
     case 'p0': return `<div class="p0">${zh(b.text, K)}</div>`;
-    case 'key': return `<details class="key"${b.open ? ' open' : ''}><summary>Xem đáp án</summary><div class="zh">${esc(b.text)}</div></details>`;
+    case 'key': { const m = /^(\d+)\.\s*([A-H])$/.exec(b.text.trim());   // sách bài tập: câu có phương án in liền trong bài → chọn A–D
+      if (m) return renderBlock({ t: 'letter', id: 'q-' + m[1], opts: 'ABCDEFGH'.slice(0, Math.max(4, LET.indexOf(m[2]) + 1)).split(''), ans: m[2] }, sid, i);
+      return `<details class="key"${b.open ? ' open' : ''}><summary>Xem đáp án</summary><div class="zh">${esc(b.text)}</div></details>`; }
     case 'open1': return `<div class="q" data-q="${b.id}" data-type="open"><div class="stem">${b.id.split('-')[1]}. ${zh(b.stem, K)}</div>
         <textarea placeholder="Viết câu trả lời…" oninput="saveAns(this);cnt(this)"></textarea><div class="cnt">0 字</div>
         ${b.ans ? `<details class="key"><summary>Xem đáp án</summary><div class="zh">${zh(b.ans, K + '.a')}</div></details>` : ''}${expHtml(b, K)}</div>`;
     /* --- khối cho đề thi HSK 7–9 --- */
     case 'raw': return `<p class="raw">${esc(b.text)}</p>`;
-    case 'key2': return `<details class="key"><summary>${esc(b.label)}</summary><div class="zh">${esc(b.text)}</div></details>`;
-    case 'fill1': return `<div class="q" data-q="${b.id}" data-type="order" data-ans="${esc(b.ans)}"><div class="stem">${b.id.split('-')[1]}. ${zh(b.stem, K)}</div>
-        <input class="ans" style="width:min(100%,260px);text-transform:none;letter-spacing:0" placeholder="Điền đáp án…" oninput="saveAns(this)">
-        <button class="btn gh" onclick="showAns(this)">Đáp án</button><div class="fb"></div>${expHtml(b, K)}</div>`;
+    case 'key2': return `<details class="key ${/^题解/.test(b.label) ? '' : 'keep'}"><summary>${esc(b.label)}</summary><div class="zh">${esc(b.text)}</div></details>`;
+    case 'fill1': return `<div class="q" data-q="${b.id}" data-type="fill" data-ans="${esc(b.ans)}"><div class="stem">${b.id.split('-')[1]}. ${zh(b.stem, K)}</div>
+        <input class="ans" style="width:min(100%,260px);text-transform:none;letter-spacing:0" placeholder="Điền đáp án…" oninput="saveAns(this)"><div class="fb"></div>${expHtml(b, K)}</div>`;
     case 'letter': return `<div class="q" data-q="${b.id}" data-type="mcq" data-ans="${b.ans}"><div class="stem">${b.id.split('-')[1]}.</div>
         <div class="letters">${b.opts.map(o => `<button class="opt" data-k="${o}" onclick="pickOpt(this)"><span class="k">${o}</span></button>`).join('')}</div>
         <div class="fb"></div>${expHtml(b, K)}</div>`;
-    case 'tf1': return `<div class="q" data-q="${b.id}" data-type="tf"><div class="tfrow"><div class="bs"><button class="tfb" data-v="1" data-i="0" onclick="tfPick(this);checkTF(this, [${b.ans}])">√</button><button class="tfb" data-v="0" data-i="0" onclick="tfPick(this);checkTF(this, [${b.ans}])">×</button></div><div>${b.id.split('-')[1]}. ${zh(b.stem, K)}</div></div><div class="fb"></div>${expHtml(b, K)}</div>`;
+    case 'tf1': return `<div class="q" data-q="${b.id}" data-type="tf" data-key="[${b.ans}]"><div class="tfrow"><div class="bs"><button class="tfb" data-v="1" data-i="0" onclick="tfPick(this)">√</button><button class="tfb" data-v="0" data-i="0" onclick="tfPick(this)">×</button></div><div>${b.id.split('-')[1]}. ${zh(b.stem, K)}</div></div><div class="fb"></div>${expHtml(b, K)}</div>`;
     case 'ex': return `<div class="ex">${esc(b.text)}</div>`;
     case 'inst': return `<div class="inst">${zh(b.text, K)}</div>`;
     case 'ul': return `<ul class="disc">${b.items.map((x, j) => `<li>${zh(x, K+'.'+j)}</li>`).join('')}</ul>`;
@@ -1359,15 +1371,14 @@ function renderBlock(b, sid, i){
     case 'mcq': {
       const short = b.opts.every(o => o.length <= 14);
       return `<div class="q" data-q="${b.id}" data-type="mcq" data-ans="${b.ans}">
-        ${b.stem ? `<div class="stem">${b.id.split('-')[1]}. ${zh(b.stem, K)}</div>` : ''}
-        <div class="opts ${short?'short':''}">${b.opts.map((o,j) => `<button class="opt" data-k="${LET[j]}" onclick="pickOpt(this, false, event)"><span class="k">${LET[j]}</span><span>${zh(o, K+'.'+j)}</span></button>`).join('')}</div>
+        <div class="stem">${b.id.split('-')[1]}. ${b.stem ? zh(b.stem, K) : ''}</div>
+        <div class="opts ${short?'short':''}">${b.opts.map((o,j) => `<button class="opt" data-k="${LET[j]}" onclick="pickOpt(this, event)"><span class="k">${LET[j]}</span><span>${zh(o, K+'.'+j)}</span></button>`).join('')}</div>
         <div class="fb"></div>${expHtml(b, K)}</div>`;
     }
     case 'order': return `<div class="q" data-q="${b.id}" data-type="order" data-ans="${b.ans.join('|')}">
         <div class="stem">${b.id.split('-')[1]}.</div>
         ${b.items.map((o,j) => `<div class="ordrow"><b>${LET[j]}.</b> ${zh(o, K+'.'+j)}</div>`).join('')}
         <input class="ans" maxlength="4" placeholder="VD: ABCD" oninput="saveAns(this)">
-        <button class="btn" onclick="checkOrder(this)">Kiểm tra</button><button class="btn gh" onclick="showAns(this)">Đáp án</button>
         <div class="fb"></div></div>`;
     case 'open': return b.items.map((x,j) => `<div class="q" data-q="${b.id}-${j+1}" data-type="open">
         <div class="stem">${j+1}. ${zh(x, K+'.'+j)}</div>
@@ -1377,18 +1388,18 @@ function renderBlock(b, sid, i){
     case 'pick': {
       const opts = findOptList(b.opts);
       return `<div class="pick q" data-q="${b.id}" data-type="pick" data-ans="${b.ans}" style="padding:8px 12px">${esc(b.label)}：
-        <select class="pk" onchange="saveAns(this);checkPick(this)"><option value="">（　）</option>${opts.map((x,j) => `<option value="${LET[j]}">${LET[j]}. ${esc(x)}</option>`).join('')}</select>
+        <select class="pk" onchange="saveAns(this)"><option value="">（　）</option>${opts.map((x,j) => `<option value="${LET[j]}">${LET[j]}. ${esc(x)}</option>`).join('')}</select>
         <span class="fb"></span></div>`;
     }
-    case 'match': return `<div class="q" data-q="${b.id}" data-type="match">
+    case 'match': return `<div class="q" data-q="${b.id}" data-type="match" data-key='${esc(JSON.stringify(b.ans)).replace(/'/g, '&#39;')}'>
         ${b.rows.map((r,j) => `<div class="mrow"><b>${esc(r)}</b><div class="sels">
           <select class="pk" data-i="${j}" data-c="0" onchange="saveAns(this)"><option value="">— phái —</option>${b.colA.map(x => `<option>${esc(x)}</option>`).join('')}</select>
           <select class="pk" data-i="${j}" data-c="1" onchange="saveAns(this)"><option value="">— ý kiến —</option>${b.colB.map(x => `<option>${esc(x)}</option>`).join('')}</select></div></div>`).join('')}
-        <button class="btn" onclick='checkMatch(this, ${JSON.stringify(b.ans)})'>Kiểm tra</button><div class="fb"></div></div>`;
-    case 'tf': return `<div class="q" data-q="${b.id}" data-type="tf">
+        <div class="fb"></div></div>`;
+    case 'tf': return `<div class="q" data-q="${b.id}" data-type="tf" data-key="${JSON.stringify(b.items.map(x => x[1] ? 1 : 0))}">
         ${b.items.map((x,j) => `<div class="tfrow"><div class="bs"><button class="tfb" data-v="1" data-i="${j}" onclick="tfPick(this)">√</button><button class="tfb" data-v="0" data-i="${j}" onclick="tfPick(this)">×</button></div><div>${j+1}. ${zh(x[0], K+'.'+j)}</div></div>`).join('')}
-        <button class="btn" onclick='checkTF(this, ${JSON.stringify(b.items.map(x => x[1]))})'>Kiểm tra</button><div class="fb"></div>
-        ${b.note ? `<div class="claude" style="margin-top:10px"><b style="color:var(--claude)">✦ Claude bổ sung · </b>${esc(b.note)}</div>` : ''}</div>`;
+        <div class="fb"></div>
+        ${b.note ? `<div class="claude after" style="margin-top:10px"><b style="color:var(--claude)">✦ Claude bổ sung · </b>${esc(b.note)}</div>` : ''}</div>`;
   }
   return '';
 }
@@ -1401,29 +1412,134 @@ document.addEventListener('ended', e => {
 /* mỗi lúc chỉ phát một file nghe */
 document.addEventListener('play', e => { if (e.target.tagName === 'AUDIO' && e.target.closest('.aud')) { $$('.aud audio').forEach(a => { if (a !== e.target) a.pause(); }); player.pause(); } }, true);
 function audRate(btn, r){ const box = btn.closest('.aud'); box.querySelector('audio').playbackRate = r; box.querySelectorAll('.rates button').forEach(x => x.classList.toggle('on', x === btn)); }
-/* ===== 答题卡: phiếu trả lời cho sách bài tập (đề kiểu HSK, xem câu hỏi trên ảnh trang sách) ===== */
-function sheetHtml(){
-  const S0 = CUR.sheet; if (!S0) return '';
-  const a = LS.get(ansKey(), {}); const done = a._graded;
-  let h = `<div class="ap-top"><b>答题卡 · Phiếu trả lời</b><button class="x" onclick="toggleSheetPanel(false)">×</button></div>`;
-  let right = 0, total = 0;
-  for (const g of S0.groups) {
-    h += `<div class="ap-g">${esc(g.name)}</div>`;
-    for (let q = g.from; q <= g.to; q++) {
-      const k = S0.ans[q], v = a['q' + q]; total++; if (done && v === k) right++;
-      h += `<div class="ap-r"><span class="ap-n">${q}</span>${g.opts.split('').map(o => {
-        let c = v === o ? 'on' : ''; if (done) { if (o === k) c += ' ok'; else if (v === o) c += ' bad'; }
-        return `<button class="${c}" onclick="sheetPick(${q}, '${o}')">${o}</button>`; }).join('')}</div>`;
-    }
+/* ===== 答题卡 =====
+   Làm bài: chỉ ghi lựa chọn, không báo đúng/sai. Bấm "Hiện đáp án" (từng phần) → khoá bài, chấm, hiện đáp án + 题解 + lời thoại.
+   Lưu trong ans_<sách>/<bài>: { <id câu>: lựa chọn, _g: { <id phần>: 1 đã chấm }, _ok: { <id câu>: 1 tự tính đúng } } */
+const ansGet = () => LS.get(ansKey(), {});
+const isGraded = sid => !!((ansGet()._g || {})[sid]);
+const secOf = q => q.closest('section.sec').id;
+const locked = el => isGraded(secOf(el));
+const qSecs = () => $$('section.sec').filter(x => x.querySelector('.q'));
+const secName = sid => ((CUR.sections.find(x => x.id === sid) || {}).nav) || '';
+const hasVal = v => v != null && v !== '' && !(typeof v === 'object' && !Object.values(v).some(x => x !== ''));
+const normTxt = t => (t || '').toLowerCase().replace(/[^\u3400-\u9fffa-z0-9]/g, '');
+/* → { n: số ý, ok: số ý đúng, blank } ; câu tự luận: null */
+function judge(q, a){
+  const v = a[q.dataset.q], t = q.dataset.type, blank = !hasVal(v);
+  if (t === 'open') return null;
+  if (t === 'tf' || t === 'match') {
+    const key = JSON.parse(q.dataset.key), o = v || {};
+    const ok = key.filter((k, i) => t === 'tf' ? o[i] === (k ? '1' : '0') : o[i + '_0'] === k[0] && o[i + '_1'] === k[1]).length;
+    return { n: key.length, ok, blank };
   }
-  h += done ? `<div class="ap-score">Đúng <b>${right}/${total}</b></div><button class="btn gh" onclick="sheetReset()">Làm lại</button>`
-            : `<button class="btn" onclick="sheetGrade()">Chấm điểm</button>`;
+  let ok = false;
+  if (!blank) {
+    if (t === 'fill') ok = q.dataset.ans.split(/[\/|]/).some(x => normTxt(x) === normTxt(v)) || !!((a._ok || {})[q.dataset.q]);
+    else if (t === 'order') ok = q.dataset.ans.split('|').includes(String(v).toUpperCase().replace(/[^A-H]/g, ''));
+    else ok = v === q.dataset.ans;
+  }
+  return { n: 1, ok: ok ? 1 : 0, blank };
+}
+/* tô kết quả (đã chấm) hoặc lựa chọn (đang làm) cho 1 câu */
+function paintQ(q, a, done){
+  const id = q.dataset.q, v = a[id], t = q.dataset.type, j = judge(q, a), fb = q.querySelector('.fb');
+  if (t === 'mcq') q.querySelectorAll('.opt').forEach(o => {
+    o.classList.toggle('sel', !done && o.dataset.k === v);
+    o.classList.toggle('ok', done && o.dataset.k === q.dataset.ans);
+    o.classList.toggle('bad', done && o.dataset.k === v && v !== q.dataset.ans);
+  });
+  if (t === 'tf') { const key = JSON.parse(q.dataset.key); q.querySelectorAll('.tfb').forEach(b => {
+    const on = (v || {})[b.dataset.i] === b.dataset.v, right = b.dataset.v === (key[b.dataset.i] ? '1' : '0');
+    b.classList.toggle('on', !done && on); b.classList.toggle('ok', done && right); b.classList.toggle('bad', done && on && !right); }); }
+  q.querySelectorAll('input,textarea,select').forEach(x => { if (t !== 'open') x.disabled = done; x.style.borderColor = ''; });
+  if (t === 'match' && done) JSON.parse(q.dataset.key).forEach((p, i) => { const o = v || {}, ok = o[i + '_0'] === p[0] && o[i + '_1'] === p[1];
+    q.querySelectorAll(`select[data-i="${i}"]`).forEach(x => x.style.borderColor = ok ? 'var(--ok)' : 'var(--bad)'); });
+  if (!fb || !j) return;
+  if (!done) { fb.className = 'fb'; fb.textContent = ''; return; }
+  const all = j.ok === j.n, show = x => t === 'order' ? x.replace(/\|/g, ' hoặc ') : x;
+  fb.className = 'fb ' + (all ? 'ok' : 'bad');
+  if (t === 'match') fb.innerHTML = `${j.ok}/${j.n} đúng.` + (all ? '' : ' Đáp án: ' + JSON.parse(q.dataset.key).map((p, i) => `<span class="zh">${esc(q.querySelectorAll('.mrow b')[i].textContent)}—${esc(p[0])}—${esc(p[1])}</span>`).join('；'));
+  else if (t === 'tf') fb.textContent = j.n > 1 ? `${j.ok}/${j.n} đúng` : all ? '✓ Đúng' : j.blank ? '— Chưa làm' : '✗ Sai';
+  else if (all) fb.textContent = '✓ Đúng' + (t === 'fill' && normTxt(v) !== normTxt(q.dataset.ans) ? ' · Đáp án sách: ' + q.dataset.ans : '');
+  else { fb.textContent = (j.blank ? '— Chưa làm' : t === 'mcq' || t === 'pick' ? `✗ Bạn chọn ${v}` : '✗ Chưa khớp') + ' · Đáp án đúng: ' + show(q.dataset.ans);
+    if (t === 'fill' && !j.blank) fb.insertAdjacentHTML('beforeend', ` <button class="okbtn" onclick="selfOk(this)">Tính câu này đúng</button>`); }
+}
+function selfOk(btn){ const id = btn.closest('.q').dataset.q, a = ansGet(); (a._ok = a._ok || {})[id] = 1; LS.set(ansKey(), a); paintAll(); }
+function secStat(sec, a){
+  const r = { n: 0, ok: 0, did: 0, tot: 0, open: 0 };
+  sec.querySelectorAll('.q').forEach(q => { r.tot++; if (hasVal(a[q.dataset.q])) r.did++; const j = judge(q, a); if (j) { r.n += j.n; r.ok += j.ok; } else r.open++; });
+  return r;
+}
+const scoreTxt = r => r.n ? `Đúng <b>${r.ok}/${r.n}</b> · ${pct(r.ok / r.n)}` : 'Đã hiện đáp án';
+function setupCard(){
+  const secs = qSecs(); document.body.classList.toggle('has-sheet', secs.length > 0);
+  if (!secs.length) { toggleSheetPanel(false); return; }
+  secs.forEach(x => { x.classList.add('hasq'); x.insertAdjacentHTML('beforeend', `<div class="gradebar"></div>`); });
+  paintAll();
+}
+function paintAll(){
+  const a = ansGet(), g = a._g || {};
+  qSecs().forEach(sec => { const done = !!g[sec.id]; sec.classList.toggle('graded', done); sec.querySelectorAll('.q').forEach(q => paintQ(q, a, done)); });
+  paintCard();
+}
+/* cập nhật thanh cuối phần + nút + phiếu */
+function paintCard(){
+  const a = ansGet(), g = a._g || {}; let did = 0, tot = 0;
+  qSecs().forEach(sec => {
+    const r = secStat(sec, a), done = !!g[sec.id]; did += r.did; tot += r.tot;
+    sec.querySelector('.gradebar').innerHTML = done
+      ? `<div class="gs">${scoreTxt(r)}</div><button class="btn gh" onclick="redoSec('${sec.id}')">Làm lại phần này</button>`
+      : `<div class="gs">Đã làm <b>${r.did}/${r.tot}</b> câu</div><button class="btn" onclick="gradeSecs(['${sec.id}'])">Hiện đáp án · ${esc(secName(sec.id))}</button>`;
+  });
+  $('#apBtn').textContent = `答题卡 ${did}/${tot}`;
+  const p = $('#ansPanel'); if (p.classList.contains('show')) { const y = p.scrollTop; p.innerHTML = cardHtml(); p.scrollTop = y; }
+}
+function cardHtml(){
+  const a = ansGet(), g = a._g || {}, secs = qSecs();
+  let h = `<div class="ap-top"><b>答题卡</b><button class="x" onclick="toggleSheetPanel(false)">×</button></div>`;
+  secs.forEach(sec => {
+    const done = !!g[sec.id], r = secStat(sec, a); let last = 0, opens = '';
+    h += `<div class="ap-g"><span class="zh">${esc(secName(sec.id))}</span><span>${done ? scoreTxt(r) : `${r.did}/${r.tot}`}</span></div>`;
+    sec.querySelectorAll('.q').forEach(q => {
+      const id = q.dataset.q, v = a[id], t = q.dataset.type, no = +id.split('-').pop() || 0, j = judge(q, a);
+      const num = `<button class="ap-n ${done && j ? (j.ok === j.n ? 'ok' : 'bad') : ''}" onclick="jumpQ('${id}','${sec.id}')">${no}</button>`;
+      if (t === 'open') { opens += `<button class="ap-o ${hasVal(v) ? 'on' : ''}" onclick="jumpQ('${id}','${sec.id}')">${no}</button>`; return; }
+      if (no < last) h += '<div class="ap-hr"></div>'; last = no;
+      let cells = '';
+      const bub = (k, lab, on, right) => `<button class="${done ? (right ? 'ok' : on ? 'bad' : '') : on ? 'on' : ''}" onclick="cardPick('${id}','${sec.id}','${k}')">${lab}</button>`;
+      if (t === 'mcq') cells = [...q.querySelectorAll('.opt')].map(o => bub(o.dataset.k, o.dataset.k, v === o.dataset.k, o.dataset.k === q.dataset.ans)).join('');
+      else if (t === 'pick') cells = [...q.querySelectorAll('option')].filter(o => o.value).map(o => bub(o.value, o.value, v === o.value, o.value === q.dataset.ans)).join('');
+      else if (t === 'tf' && JSON.parse(q.dataset.key).length === 1) { const k = JSON.parse(q.dataset.key)[0] ? '1' : '0'; cells = bub('1', '√', (v || {})[0] === '1', k === '1') + bub('0', '×', (v || {})[0] === '0', k === '0'); }
+      else cells = `<button class="ap-w zh ${done ? (j.ok === j.n ? 'ok' : 'bad') : hasVal(v) ? 'on' : ''}" onclick="jumpQ('${id}','${sec.id}')">${typeof v === 'string' && v ? esc(v) : done ? `${j.ok}/${j.n}` : hasVal(v) ? '✎ đã làm' : '✎'}</button>`;
+      h += `<div class="ap-r">${num}${cells}</div>`;
+    });
+    if (opens) h += `<div class="ap-os"><span>Tự luận</span>${opens}</div>`;
+    h += done ? `<button class="btn gh" onclick="redoSec('${sec.id}')">Làm lại ${esc(secName(sec.id))}</button>` : `<button class="btn" onclick="gradeSecs(['${sec.id}'])">Hiện đáp án · ${esc(secName(sec.id))}</button>`;
+  });
+  const left = secs.filter(x => !g[x.id]);
+  if (left.length > 1) h += `<div class="ap-hr"></div><button class="btn" style="width:100%" onclick="gradeSecs(${esc(JSON.stringify(left.map(x => x.id)))})">Hiện đáp án cả bài</button>`;
   return h;
 }
-function toggleSheetPanel(on){ const p = $('#ansPanel'); on = on ?? !p.classList.contains('show'); if (on) p.innerHTML = sheetHtml(); p.classList.toggle('show', on); document.body.classList.toggle('ap-open', on); }
-function sheetPick(q, o){ const a = LS.get(ansKey(), {}); if (a._graded) return; a['q' + q] = a['q' + q] === o ? '' : o; LS.set(ansKey(), a); $('#ansPanel').innerHTML = sheetHtml(); calcProgress(); }
-function sheetGrade(){ const a = LS.get(ansKey(), {}); a._graded = 1; LS.set(ansKey(), a); $('#ansPanel').innerHTML = sheetHtml(); }
-function sheetReset(){ if (!confirm('Xoá các lựa chọn để làm lại?')) return; LS.set(ansKey(), {}); $('#ansPanel').innerHTML = sheetHtml(); calcProgress(); }
+function toggleSheetPanel(on){ const p = $('#ansPanel'); on = on ?? !p.classList.contains('show'); if (on) p.innerHTML = cardHtml(); p.classList.toggle('show', on); document.body.classList.toggle('ap-open', on); }
+function findQ(id, sid){ return [...document.getElementById(sid).querySelectorAll('.q')].find(q => q.dataset.q === id); }
+function jumpQ(id, sid){ if (innerWidth < 900) toggleSheetPanel(false); const q = findQ(id, sid); q.scrollIntoView({ behavior: 'smooth', block: 'center' }); q.classList.add('flash'); setTimeout(() => q.classList.remove('flash'), 1400); }
+function cardPick(id, sid, k){
+  if (isGraded(sid)) return jumpQ(id, sid);
+  const q = findQ(id, sid), t = q.dataset.type;
+  if (t === 'mcq') pickOpt([...q.querySelectorAll('.opt')].find(o => o.dataset.k === k));
+  else if (t === 'tf') tfPick(q.querySelector(`.tfb[data-v="${k}"]`));
+  else { const x = q.querySelector('select'); x.value = x.value === k ? '' : k; saveAns(x); }
+}
+function gradeSecs(ids){
+  const a = ansGet(); let miss = 0; ids.forEach(id => { const r = secStat(document.getElementById(id), a); miss += r.tot - r.did; });
+  if (miss && !confirm(`Còn ${miss} câu chưa làm. Vẫn hiện đáp án?`)) return;
+  a._g = a._g || {}; ids.forEach(id => a._g[id] = 1); LS.set(ansKey(), a); paintAll();
+}
+function redoSec(sid){
+  if (!confirm(`Xoá bài làm phần ${secName(sid)} để làm lại?`)) return;
+  const a = ansGet(); document.getElementById(sid).querySelectorAll('.q').forEach(q => { delete a[q.dataset.q]; if (a._ok) delete a._ok[q.dataset.q]; });
+  if (a._g) delete a._g[sid]; LS.set(ansKey(), a); rerender();
+}
 function findOptList(id){ for (const s of CUR.sections) for (const b of s.blocks) if (b.t === 'optlist' && b.id === id) return b.items; return []; }
 function renderIdioms(L){
   let h = `<section class="sec" id="s-idioms"><h3>附录 · 各课熟语详解</h3>
@@ -1437,53 +1553,20 @@ function renderIdioms(L){
 
 /* ================= BÀI TẬP ================= */
 const ansKey = () => 'ans_'+CUR.book+'/'+CUR.id;
-function store(id, val){ const a = LS.get(ansKey(), {}); a[id] = val; LS.set(ansKey(), a); calcProgress(); }
+function store(id, val){ const a = LS.get(ansKey(), {}); a[id] = val; LS.set(ansKey(), a); calcProgress(); paintCard(); }
 function saveAns(el){
   const q = el.closest('.q'); const id = q.dataset.q;
   if (q.dataset.type === 'match') { const a = LS.get(ansKey(), {}); const cur = a[id] || {}; cur[el.dataset.i+'_'+el.dataset.c] = el.value; store(id, cur); }
   else store(id, el.value);
 }
-function pickOpt(btn, silent, ev){
+function pickOpt(btn, ev){
   if (ev && ev.target.closest('.w')) return;     // bấm vào từ trong phương án → tra từ, không chọn đáp án
-  const q = btn.closest('.q'); const ok = btn.dataset.k === q.dataset.ans;
-  q.querySelectorAll('.opt').forEach(o => o.classList.remove('ok','bad'));
-  btn.classList.add(ok ? 'ok' : 'bad');
-  if (!ok) q.querySelector(`.opt[data-k="${q.dataset.ans}"]`).classList.add('ok');
-  const fb = q.querySelector(':scope > .fb'); fb.className = 'fb ' + (ok?'ok':'bad');
-  fb.textContent = ok ? '✓ Đúng' : '✗ Đáp án đúng: ' + q.dataset.ans;
-  if (!silent) store(q.dataset.q, btn.dataset.k);
-}
-function checkOrder(btn){
-  const q = btn.closest('.q'); const v = q.querySelector('input').value.toUpperCase().replace(/[^A-D]/g,'');
-  const ok = q.dataset.ans.split('|').includes(v); const fb = q.querySelector('.fb');
-  fb.className = 'fb ' + (ok?'ok':'bad'); fb.textContent = ok ? '✓ Đúng' : '✗ Chưa đúng, thử lại hoặc bấm “Đáp án”';
-}
-function showAns(btn){ const q = btn.closest('.q'); const fb = q.querySelector('.fb'); fb.className = 'fb'; fb.textContent = 'Đáp án: ' + q.dataset.ans.replace('|', ' hoặc '); }
-function checkPick(sel){ const q = sel.closest('.q'); const fb = q.querySelector('.fb'); if (!sel.value) { fb.textContent=''; return; }
-  const ok = sel.value === q.dataset.ans; fb.className = 'fb ' + (ok?'ok':'bad'); fb.textContent = ok ? '✓' : '✗ ' + q.dataset.ans; }
-function checkMatch(btn, ans){
-  const q = btn.closest('.q'); let n = 0;
-  ans.forEach((pair, i) => {
-    const a = q.querySelector(`select[data-i="${i}"][data-c="0"]`).value, b = q.querySelector(`select[data-i="${i}"][data-c="1"]`).value;
-    const ok = a === pair[0] && b === pair[1]; if (ok) n++;
-    q.querySelectorAll(`select[data-i="${i}"]`).forEach(s => s.style.borderColor = ok ? 'var(--ok)' : 'var(--bad)');
-  });
-  const fb = q.querySelector('.fb'); fb.className = 'fb ' + (n === ans.length ? 'ok' : 'bad');
-  fb.innerHTML = `${n}/${ans.length} đúng.` + (n < ans.length ? ' Đáp án: ' + ans.map((p,i) => `<span class="zh">${esc(q.querySelectorAll('.mrow b')[i].textContent)}—${esc(p[0])}—${esc(p[1])}</span>`).join('；') : '');
+  if (locked(btn)) return;
+  const q = btn.closest('.q'), id = q.dataset.q; store(id, ansGet()[id] === btn.dataset.k ? '' : btn.dataset.k); paintQ(q, ansGet(), false);
 }
 function tfPick(b){
-  const row = b.closest('.tfrow'); row.querySelectorAll('.tfb').forEach(x => x.classList.remove('on','ok','bad')); b.classList.add('on');
-  const q = b.closest('.q'); const a = LS.get(ansKey(), {}); const cur = a[q.dataset.q] || {}; cur[b.dataset.i] = b.dataset.v; store(q.dataset.q, cur);
-}
-function checkTF(btn, key){
-  const q = btn.closest('.q'); let n = 0;
-  q.querySelectorAll('.tfrow').forEach((row, i) => {
-    const on = row.querySelector('.tfb.on'); const right = key[i] ? '1' : '0';
-    row.querySelectorAll('.tfb').forEach(x => x.classList.remove('ok','bad'));
-    row.querySelector(`.tfb[data-v="${right}"]`).classList.add('ok');
-    if (on && on.dataset.v === right) n++; else if (on) on.classList.add('bad');
-  });
-  const fb = q.querySelector('.fb'); fb.className = 'fb ' + (n === key.length ? 'ok' : 'bad'); fb.textContent = `${n}/${key.length} đúng`;
+  if (locked(b)) return;
+  const q = b.closest('.q'), cur = Object.assign({}, ansGet()[q.dataset.q]); cur[b.dataset.i] = cur[b.dataset.i] === b.dataset.v ? '' : b.dataset.v; store(q.dataset.q, cur); paintQ(q, ansGet(), false);
 }
 function cnt(t){ t.nextElementSibling.textContent = (t.value.match(/[\u3400-\u9fff]/g) || []).length + ' 字'; }
 function restoreAnswers(){
@@ -1491,12 +1574,10 @@ function restoreAnswers(){
   $$('.q').forEach(q => {
     const v = a[q.dataset.q]; if (v == null) return;
     const t = q.dataset.type;
-    if (t === 'mcq') { const b = q.querySelector(`.opt[data-k="${v}"]`); if (b) pickOpt(b, true); }
-    else if (t === 'order') q.querySelector('input').value = v;
+    if (t === 'order' || t === 'fill') q.querySelector('input').value = v;
     else if (t === 'open') { const ta = q.querySelector('textarea'); ta.value = v; cnt(ta); }
-    else if (t === 'pick') { const s = q.querySelector('select'); s.value = v; checkPick(s); }
+    else if (t === 'pick') { const s = q.querySelector('select'); s.value = v; }
     else if (t === 'match') for (const [k, val] of Object.entries(v)) { const [i, c] = k.split('_'); const s = q.querySelector(`select[data-i="${i}"][data-c="${c}"]`); if (s) s.value = val; }
-    else if (t === 'tf') for (const [i, val] of Object.entries(v)) { const b = q.querySelector(`.tfb[data-i="${i}"][data-v="${val}"]`); if (b) b.classList.add('on'); }
   });
 }
 
