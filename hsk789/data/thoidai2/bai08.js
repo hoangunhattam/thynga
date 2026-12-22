@@ -324,7 +324,7 @@ READER.addLesson({
 "上海的教育水平是中国第一",
 "上海有地区的经济优势"
 ],
-"ans": "D"
+"ans": "D", "my": {"a": "A", "why": "trọng tâm là “凭借中等经济资源也可以取得令人瞩目的教育成就”: kinh tế mức trung bình mà giáo dục vẫn xuất sắc, tức hai bên không nhất thiết đồng bộ. D ngược với “中等经济资源”."}
 },
 {
 "t": "mcq",

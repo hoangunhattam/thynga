@@ -143,6 +143,8 @@ ruby rt{font-family:var(--vi);font-size:.48em;color:var(--muted);font-weight:400
 .ordrow{font-family:var(--zh);font-size:calc(var(--fs) * .85);line-height:1.7;margin:3px 0}
 .ordrow b{color:var(--brand);font-family:var(--vi)}
 input.ans,select.pk{font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-family:var(--vi)}
+.myans{margin-top:8px;padding:8px 12px;border-left:3px solid var(--line);background:var(--bg);border-radius:0 8px 8px 0;font-size:14.5px;line-height:1.6}
+.myans[hidden]{display:none}
 input.ans{width:110px;text-transform:uppercase;letter-spacing:2px}
 .btn{border:0;border-radius:10px;padding:8px 14px;font-size:14px;background:var(--brand);color:#fff;margin:8px 6px 0 0}
 .btn.gh{background:var(--brand-l);color:var(--brand)}
@@ -1335,6 +1337,8 @@ addEventListener('scroll', () => { if (CUR) LS.set('pos_'+CUR.book+'/'+CUR.id, s
 const LET = 'ABCDEFGHIJKL';
 /* 题解 của sách (nếu có) */
 const expHtml = (b, K) => b.exp ? `<details class="key"><summary>题解</summary><div class="zh">${zh(b.exp, K + '.e')}</div></details>` : '';
+/* câu mà Claude nghĩ khác đáp án sách (hoặc sách không có đáp án: my.no) — chỉ hiện sau khi chấm; điểm vẫn tính theo sách */
+const myHtml = b => b.my ? `<div class="myans" hidden>${b.my.no ? 'Sách không có đáp án' : 'Đáp án sách: <b>' + esc(b.ans) + '</b>'} · Claude nghĩ: <b>${esc(b.my.a)}</b><div>${esc(b.my.why)}</div></div>` : '';
 function renderBlock(b, sid, i){
   const K = `${sid}-${i}`;
   switch (b.t) {
@@ -1378,7 +1382,7 @@ function renderBlock(b, sid, i){
       return `<div class="q" data-q="${b.id}" data-type="mcq" data-ans="${b.ans}">
         <div class="stem">${b.id.split('-')[1]}. ${b.stem ? zh(b.stem, K) : ''}</div>
         <div class="opts ${short?'short':''}">${b.opts.map((o,j) => `<button class="opt" data-k="${LET[j]}" onclick="pickOpt(this, event)"><span class="k">${LET[j]}</span><span>${zh(o, K+'.'+j)}</span></button>`).join('')}</div>
-        <div class="fb"></div>${expHtml(b, K)}</div>`;
+        <div class="fb"></div>${myHtml(b)}${expHtml(b, K)}</div>`;
     }
     case 'order': return `<div class="q" data-q="${b.id}" data-type="order" data-ans="${b.ans.join('|')}">
         <div class="stem">${b.id.split('-')[1]}.</div>
@@ -1466,6 +1470,7 @@ function paintQ(q, a, done){
   if (t === 'match' && done) JSON.parse(q.dataset.key).forEach((p, i) => { const o = v || {}, ok = o[i + '_0'] === p[0] && o[i + '_1'] === p[1];
     q.querySelectorAll(`select[data-i="${i}"]`).forEach(x => x.style.borderColor = ok ? 'var(--ok)' : 'var(--bad)'); });
   if (t === 'cloze') JSON.parse(q.dataset.key).forEach((k, i) => { const x = q.querySelector(`.gap[data-i="${i}"]`); if (x) x.style.borderColor = !done ? '' : gapOk(k, (v || {})[i]) || (a._ok || {})[id] ? 'var(--ok)' : 'var(--bad)'; });
+  const my = q.querySelector('.myans'); if (my) my.hidden = !done;
   if (!fb || !j) return;
   if (!done) { fb.className = 'fb'; fb.textContent = ''; return; }
   const all = j.ok === j.n, show = x => t === 'order' ? x.replace(/\|/g, ' hoặc ') : x;

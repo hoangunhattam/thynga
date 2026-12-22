@@ -269,7 +269,7 @@ READER.addLesson({
 "网络安全与使用网络有关",
 "网络安全与个人设备有关"
 ],
-"ans": "A"
+"ans": "A", "my": {"a": "C", "why": "câu gốc giới hạn phạm vi ở “当你使用网络的时候”, “在使用网络当中”, tức gắn với việc dùng mạng; không nhấn mạnh phạm vi rộng như A."}
 },
 {
 "t": "mcq",

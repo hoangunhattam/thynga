@@ -352,7 +352,7 @@ READER.addLesson({
 "真正的损失比那些惊人的数字还要厉害",
 "10年中损失了10万亿美元，这是惊人的"
 ],
-"ans": "A"
+"ans": "A", "my": {"a": "C", "why": "ý chính nằm ở câu sau: “即使这些惊天数据也不能补偿…长久损失”, tức tổn thất thật còn lớn hơn con số. A chỉ là nửa đầu."}
 },
 {
 "t": "mcq",

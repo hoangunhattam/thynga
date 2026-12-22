@@ -304,7 +304,7 @@ READER.addLesson({
 "中国大陆很多妈妈买了蔡美儿的书",
 "中国大陆很多妈妈完全不接受蔡美儿的观点"
 ],
-"ans": "D"
+"ans": "D", "my": {"a": "C", "why": "不买账 = không phục, không chấp nhận, nên D đúng ý câu gốc chứ không phải “不符合”; C (买了…书) mới là câu trái ý."}
 },
 {
 "t": "ex",
@@ -714,7 +714,7 @@ READER.addLesson({
 "父母要给孩子更多的帮助",
 "父母不要让孩子离自己太远"
 ],
-"ans": "C"
+"ans": "C", "my": {"a": "A", "why": "bài ví con là quả táo, cha mẹ là cây táo: con chịu ảnh hưởng lớn từ cha mẹ. C (giúp con nhiều hơn) không phải ý của câu tục ngữ."}
 },
 {
 "t": "mcq",
