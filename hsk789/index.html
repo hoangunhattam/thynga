@@ -485,6 +485,7 @@ body.has-sheet #apBtn{display:block}
 .card label{font-size:13px;color:var(--muted)}
 .btn.red{background:var(--bad)}
 .syncst{font-size:13px;margin-top:6px}
+.gap{width:7.5em;max-width:100%;border:0;border-bottom:2px solid var(--line);background:transparent;color:inherit;font:inherit;text-align:center;padding:0 4px;border-radius:0;margin:0 2px} .gap:focus{outline:0;border-color:var(--pri,#8a6fd0)} .graded .gap{opacity:1}
 </style>
 </head>
 <body>
@@ -1087,7 +1088,7 @@ function ttsFallback(text, done){
 /* File nghe nặng để ở repo riêng (mỗi bộ sách 1 repo, cùng tên miền GitHub Pages) để web chính luôn nhẹ.
    AU('audio/hsk6a/...') → 'https://hoangunhattam.github.io/thynga-audio/audio/hsk6a/...' */
 const AUDIO_HOST_URL = 'https://hoangunhattam.github.io/thynga-audio/';  // mọi file nghe nằm ở repo thynga-audio
-const AUDIO_HOST = { thoidai2: AUDIO_HOST_URL, hsk6a: AUDIO_HOST_URL, hsk6b: AUDIO_HOST_URL, dingshi: AUDIO_HOST_URL, chengyu: AUDIO_HOST_URL, mn1: AUDIO_HOST_URL, mn2: AUDIO_HOST_URL };
+const AUDIO_HOST = { thoidai2: AUDIO_HOST_URL, hsk6a: AUDIO_HOST_URL, hsk6b: AUDIO_HOST_URL, dingshi: AUDIO_HOST_URL, chengyu: AUDIO_HOST_URL, mn1: AUDIO_HOST_URL, mn2: AUDIO_HOST_URL, huati: AUDIO_HOST_URL };
 const AU = p => { const m = /^audio\/([^/]+)\//.exec(p || ''); return m && AUDIO_HOST[m[1]] ? AUDIO_HOST[m[1]] + p : p; };
 function playOne(src, text, done, offset){
   src = AU(src);
@@ -1339,7 +1340,7 @@ function renderBlock(b, sid, i){
     case 'h2': return `<h2>${zh(b.text, K)}</h2>`;
     case 'h3': return `<h3>${zh(b.text, K)}</h3>`;
     case 'h4': return `<h4>${zh(b.text, K)}</h4>`;
-    case 'p':  return sid === 's-kewen' ? `<p data-say="${esc(plain(b.text))}"${CUR.hasAudio ? ` data-au="audio/${CUR.book}/${CUR.id}/${K}.mp3"` : ''}>${zh(b.text, K)}</p>` : `<p>${zh(b.text, K)}</p>`;
+    case 'p':  return sid === 's-kewen' ? `<p data-say="${esc(plain(b.text).replace(/\[\d{1,2}\]|[①-⑩]/g, ''))}"${CUR.hasAudio ? ` data-au="audio/${CUR.book}/${CUR.id}/${K}.mp3"` : ''}>${zh(b.text, K)}</p>` : `<p>${zh(b.text, K)}</p>`;
     case 'src': return `<div class="src">${esc(b.text)}</div>`;
     case 'table': return `<div class="tblwrap"><table class="btab">${b.rows.map((r, j) => `<tr>${r.map((c, k) => `<td>${zh(c, K + '.' + j + '.' + k)}</td>`).join('')}</tr>`).join('')}</table></div>`;
     case 'vlist': return `<div class="vlist">${b.items.map(([w, py, vi, lv], j) => `<div class="vrow"><span class="vw zh">${zh(w, K + '.' + j)}</span><span class="vp">${esc(py)}</span><span class="vm">${esc((vi || '').replace(' (Claude dịch)', ''))}${/\(Claude dịch\)/.test(vi || '') ? ' <i class="vcl">Claude dịch</i>' : ''}${lv ? ` <b class="vlv">HSK ${esc(lv)}</b>` : ''}</span></div>`).join('')}</div>`;
@@ -1360,6 +1361,9 @@ function renderBlock(b, sid, i){
     case 'key2': return `<details class="key ${/^题解/.test(b.label) ? '' : 'keep'}"><summary>${esc(b.label)}</summary><div class="zh">${esc(b.text)}</div></details>`;
     case 'fill1': return `<div class="q" data-q="${b.id}" data-type="fill" data-ans="${esc(b.ans)}"><div class="stem">${b.id.split('-')[1]}. ${zh(b.stem, K)}</div>
         <input class="ans" style="width:min(100%,260px);text-transform:none;letter-spacing:0" placeholder="Điền đáp án…" oninput="saveAns(this)"><div class="fb"></div>${expHtml(b, K)}</div>`;
+    /* điền nhiều chỗ trống trong một câu: ＿＿＿ thứ i ↔ ans[i] (dấu / ngăn cách đáp án thay thế) */
+    case 'cloze': { let n = -1; return `<div class="q" data-q="${b.id}" data-type="cloze" data-key='${esc(JSON.stringify(b.ans)).replace(/'/g, '&#39;')}'><div class="stem">${b.id.split('-')[1]}. ${zh(b.stem, K).replace(/＿＿＿/g, () => { n++; return `<input class="gap" data-i="${n}" aria-label="chỗ trống ${n + 1}" autocomplete="off" oninput="saveAns(this)">`; })}</div><div class="fb"></div></div>`; }
+    case 'link': return `<p><a class="btn gh" href="${esc(b.href)}" target="_blank" rel="noopener">${esc(b.text)}</a></p>`;
     case 'letter': return `<div class="q" data-q="${b.id}" data-type="mcq" data-ans="${b.ans}"><div class="stem">${b.id.split('-')[1]}.</div>
         <div class="letters">${b.opts.map(o => `<button class="opt" data-k="${o}" onclick="pickOpt(this)"><span class="k">${o}</span></button>`).join('')}</div>
         <div class="fb"></div>${expHtml(b, K)}</div>`;
@@ -1423,6 +1427,7 @@ const qSecs = () => $$('section.sec').filter(x => x.querySelector('.q'));
 const secName = sid => ((CUR.sections.find(x => x.id === sid) || {}).nav) || '';
 const hasVal = v => v != null && v !== '' && !(typeof v === 'object' && !Object.values(v).some(x => x !== ''));
 const normTxt = t => (t || '').toLowerCase().replace(/[^\u3400-\u9fffa-z0-9]/g, '');
+const gapOk = (k, v) => !!normTxt(v) && k.split('/').some(x => normTxt(x) === normTxt(v));
 /* → { n: số ý, ok: số ý đúng, blank } ; câu tự luận: null */
 function judge(q, a){
   const v = a[q.dataset.q], t = q.dataset.type, blank = !hasVal(v);
@@ -1431,6 +1436,10 @@ function judge(q, a){
     const key = JSON.parse(q.dataset.key), o = v || {};
     const ok = key.filter((k, i) => t === 'tf' ? o[i] === (k ? '1' : '0') : o[i + '_0'] === k[0] && o[i + '_1'] === k[1]).length;
     return { n: key.length, ok, blank };
+  }
+  if (t === 'cloze') {
+    const key = JSON.parse(q.dataset.key), o = v || {}, self = (a._ok || {})[q.dataset.q];
+    return { n: key.length, ok: self ? key.length : key.filter((k, i) => gapOk(k, o[i])).length, blank };
   }
   let ok = false;
   if (!blank) {
@@ -1454,11 +1463,16 @@ function paintQ(q, a, done){
   q.querySelectorAll('input,textarea,select').forEach(x => { if (t !== 'open') x.disabled = done; x.style.borderColor = ''; });
   if (t === 'match' && done) JSON.parse(q.dataset.key).forEach((p, i) => { const o = v || {}, ok = o[i + '_0'] === p[0] && o[i + '_1'] === p[1];
     q.querySelectorAll(`select[data-i="${i}"]`).forEach(x => x.style.borderColor = ok ? 'var(--ok)' : 'var(--bad)'); });
+  if (t === 'cloze') JSON.parse(q.dataset.key).forEach((k, i) => { const x = q.querySelector(`.gap[data-i="${i}"]`); if (x) x.style.borderColor = !done ? '' : gapOk(k, (v || {})[i]) || (a._ok || {})[id] ? 'var(--ok)' : 'var(--bad)'; });
   if (!fb || !j) return;
   if (!done) { fb.className = 'fb'; fb.textContent = ''; return; }
   const all = j.ok === j.n, show = x => t === 'order' ? x.replace(/\|/g, ' hoặc ') : x;
   fb.className = 'fb ' + (all ? 'ok' : 'bad');
   if (t === 'match') fb.innerHTML = `${j.ok}/${j.n} đúng.` + (all ? '' : ' Đáp án: ' + JSON.parse(q.dataset.key).map((p, i) => `<span class="zh">${esc(q.querySelectorAll('.mrow b')[i].textContent)}—${esc(p[0])}—${esc(p[1])}</span>`).join('；'));
+  else if (t === 'cloze') {
+    fb.innerHTML = `${all ? '✓ Đúng' : j.blank ? '— Chưa làm' : `Đúng ${j.ok}/${j.n} chỗ`} · Đáp án: <span class="zh">${JSON.parse(q.dataset.key).map((k, i) => (j.n > 1 ? `(${i + 1}) ` : '') + esc(k.split('/')[0])).join('；')}</span>`;
+    if (!all && !j.blank) fb.insertAdjacentHTML('beforeend', ` <button class="okbtn" onclick="selfOk(this)">Tính câu này đúng</button>`);
+  }
   else if (t === 'tf') fb.textContent = j.n > 1 ? `${j.ok}/${j.n} đúng` : all ? '✓ Đúng' : j.blank ? '— Chưa làm' : '✗ Sai';
   else if (all) fb.textContent = '✓ Đúng' + (t === 'fill' && normTxt(v) !== normTxt(q.dataset.ans) ? ' · Đáp án sách: ' + q.dataset.ans : '');
   else { fb.textContent = (j.blank ? '— Chưa làm' : t === 'mcq' || t === 'pick' ? `✗ Bạn chọn ${v}` : '✗ Chưa khớp') + ' · Đáp án đúng: ' + show(q.dataset.ans);
@@ -1557,6 +1571,7 @@ function store(id, val){ const a = LS.get(ansKey(), {}); a[id] = val; LS.set(ans
 function saveAns(el){
   const q = el.closest('.q'); const id = q.dataset.q;
   if (q.dataset.type === 'match') { const a = LS.get(ansKey(), {}); const cur = a[id] || {}; cur[el.dataset.i+'_'+el.dataset.c] = el.value; store(id, cur); }
+  else if (q.dataset.type === 'cloze') { const cur = Object.assign({}, ansGet()[id]); cur[el.dataset.i] = el.value; store(id, cur); }
   else store(id, el.value);
 }
 function pickOpt(btn, ev){
@@ -1576,6 +1591,7 @@ function restoreAnswers(){
     const t = q.dataset.type;
     if (t === 'order' || t === 'fill') q.querySelector('input').value = v;
     else if (t === 'open') { const ta = q.querySelector('textarea'); ta.value = v; cnt(ta); }
+    else if (t === 'cloze') q.querySelectorAll('.gap').forEach(x => x.value = v[x.dataset.i] || '');
     else if (t === 'pick') { const s = q.querySelector('select'); s.value = v; }
     else if (t === 'match') for (const [k, val] of Object.entries(v)) { const [i, c] = k.split('_'); const s = q.querySelector(`select[data-i="${i}"][data-c="${c}"]`); if (s) s.value = val; }
   });
