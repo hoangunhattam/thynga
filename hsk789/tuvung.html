@@ -14,10 +14,10 @@ var th=g('theme'), t=th?(th==='dark'?'dark':'light'):'auto';
 if(!th){try{t=(JSON.parse(localStorage.getItem('sjvocab79.options.v1'))||{}).theme||'auto'}catch(e){}}
 var dark=t==='dark'||(t==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
 document.documentElement.setAttribute('data-theme',dark?'dark':'light');
-/* [nền, thẻ, đậm] — "book" (Theo sách): trang từ vựng dùng màu hồng */
+/* [nền, thẻ, đậm] — "book" (Theo sách): theo bộ màu bìa sách đang chọn (gt_palVoc) */
 var A={book:['#FDEEF1','#EAA9BA','#541C2F'],lavender:['#F3EFFC','#C3B2F0','#2E2156'],sakura:['#FCEFF4','#F4B3CA','#5A1C35'],peach:['#FDF1EA','#F8BB9D','#5A2512'],butter:['#FBF6E4','#F3D98A','#4A380C'],mint:['#EBF6F0','#9AD9BE','#173F31'],
  sky:['#EDF4FC','#A7CBF1','#18324F'],lilac:['#F9EEFA','#DDB2E2','#421B47'],sage:['#EFF4EC','#B5D0AC','#253822'],mocha:['#F5EFEA','#D5BFAE','#3D2A1F'],nhattam:['#E9F5EC','#A9DAB6','#0F4A22']};
-var a=A[g('skin')||'book']||A.book,r=document.documentElement.style;['--c-wall','--c-cloth','--c-dark'].forEach(function(k,i){r.setProperty(k,a[i])});})();
+var sk=g('skin')||'book',a=(sk==='book'&&g('palVoc'))||A[sk]||A.book,r=document.documentElement.style;['--c-wall','--c-cloth','--c-dark'].forEach(function(k,i){r.setProperty(k,a[i])});})();
 </script>
 <title>Từ vựng · Ôn Thi HSK7-9</title>
 <link rel="apple-touch-icon" href="icon.png">

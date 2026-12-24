@@ -590,6 +590,8 @@ body:not(.in-lesson) #topPg{display:none}
 #drawer .pn{background:var(--wall)} .mi2{border:0;box-shadow:none;border-radius:18px} .mi2.on{background:var(--ink);color:#fff} .mi2.on small{color:inherit;opacity:.85} .mi2.on .ic{background:rgba(255,255,255,.18);color:#fff} [data-theme="dark"] .mi2.on{background:#4A3A70}
 .dcont{border:0;border-radius:16px;padding:12px 14px} .dcont.on{background:var(--brand-l)}
 .card{border:0;border-radius:20px;padding:18px 20px}
+.pals{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px} .pal{border:2px solid var(--line);background:var(--card);border-radius:16px;padding:12px;font-size:14px;font-weight:600} .pal.on{border-color:var(--brand);background:var(--brand-l)}
+.pal span{display:flex;align-items:flex-end;gap:2px;height:52px;margin-bottom:9px;border-bottom:4px solid var(--ink)} .pal i{flex:1;height:100%;border-radius:2px 2px 0 0} .pal i:nth-child(3n){height:86%} .pal i:nth-child(4n){height:92%}
 .nitem,.nb,.nbr{border-radius:16px} .layout:not(.inlesson) .nitem{background:var(--card);border:0} .pin .lhead .u{margin-bottom:20px}
 #typo,#penMenu{top:70px}
 @media (min-width:700px){ #main:has(>.card){columns:2;column-gap:14px} #main:has(>.card)>.card{break-inside:avoid;margin:0 0 14px} #main:has(>.card)>h2{column-span:all;margin-bottom:14px!important} }
@@ -709,33 +711,42 @@ const S = {
   theme: LS.get('theme', matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
   pin: LS.get('pin', false), hl: LS.get('hl', '7'),
   fs: LS.get('fs', innerWidth >= 900 ? 22 : 20), lh: LS.get('lh', 2), font: LS.get('font', 'kai'),
-  rate: LS.get('rate', 1), pen: LS.get('pen', 'u'), penOn: LS.get('penOn', true), accent: LS.get('skin', 'book')
+  rate: LS.get('rate', 1), pen: LS.get('pen', 'u'), penOn: LS.get('penOn', true), accent: LS.get('skin', 'book'), pal: LS.get('pal', 'sunset')
 };
 /* ================= GIÁ SÁCH: gáy + màu từng cuốn =================
    Sách mới chưa khai ở đây vẫn hiện được: lấy tên ngắn trong books.js và màu theo thứ tự SPARE.
-   [chữ nhỏ trên gáy, tên trên gáy, tên trên bìa, rộng, cao, cỡ chữ gáy, màu bìa, màu chữ, màu nền] */
+   [chữ nhỏ trên gáy, tên trên gáy, tên trên bìa, rộng, cao, cỡ chữ gáy]; màu nằm ở PALS */
 const SHELF = {
-  thoidai2:   ['时代', '报刊阅读 下', '报刊阅读', 56, 388, 25, '#E5AA8A', '#4F2407', '#FBF0EA'],
-  hsk6a:      ['HSK6 上', '标准教程', '标准教程', 60, 410, 28, '#E9A4A5', '#511F23', '#FCEFEF'],
-  'hsk6a-bt': ['HSK6 上', '练习册', '练习册', 52, 410, 25, '#F2C8C8', '#511F23', '#FCEFEF'],
-  hsk6b:      ['HSK6 下', '标准教程', '标准教程', 60, 410, 28, '#E0A4C5', '#4B203A', '#FAEFF5'],
-  'hsk6b-bt': ['HSK6 下', '练习册', '练习册', 52, 410, 25, '#EDC8DB', '#4B203A', '#FAEFF5'],
-  dingshi:    ['顶石', '高级综合教程', '高级综合', 66, 372, 27, '#CBAAE0', '#3E254D', '#F6F0F9'],
-  huati:      ['话题', '阅读与表达', '话题阅读', 74, 392, 30, '#8BC4D2', '#013843', '#E9F5F8'],
-  chengyu:    ['136 则', '成语故事', '成语故事', 96, 352, 40, '#96BCED', '#143257', '#ECF3FC'],
-  mn1:        ['北语', '模拟试卷', '模拟试卷', 48, 398, 24, '#B3B2EC', '#2E2B56', '#F1F1FC'],
-  mn2:        ['北大', '模拟题集', '模拟题集', 48, 398, 24, '#D0D0F3', '#2E2B56', '#F1F1FC']
+  thoidai2:   ['时代', '报刊阅读 下', '报刊阅读', 56, 388, 25],
+  hsk6a:      ['HSK6 上', '标准教程', '标准教程', 60, 410, 28],
+  'hsk6a-bt': ['HSK6 上', '练习册', '练习册', 52, 410, 25],
+  hsk6b:      ['HSK6 下', '标准教程', '标准教程', 60, 410, 28],
+  'hsk6b-bt': ['HSK6 下', '练习册', '练习册', 52, 410, 25],
+  dingshi:    ['顶石', '高级综合教程', '高级综合', 66, 372, 27],
+  huati:      ['话题', '阅读与表达', '话题阅读', 74, 392, 30],
+  chengyu:    ['136 则', '成语故事', '成语故事', 96, 352, 40],
+  mn1:        ['北语', '模拟试卷', '模拟试卷', 48, 398, 24],
+  mn2:        ['北大', '模拟题集', '模拟题集', 48, 398, 24]
 };
-const SPARE = [['#E5AA8A','#4F2407','#FBF0EA'],['#CBAAE0','#3E254D','#F6F0F9'],['#96BCED','#143257','#ECF3FC'],['#8BC4D2','#013843','#E9F5F8']];
+/* Bộ màu bìa sách (chọn trong Cài đặt): [tên, màu trang từ vựng [nền, thẻ, đậm], {sách: [bìa, chữ, nền trang]}] */
+const PALS = {
+  sunset: ['Hoàng hôn', ["#FDEEF1", "#EAA9BA", "#541C2F"], {"thoidai2": ["#E5AA8A", "#4F2407", "#FBF0EA"], "hsk6a": ["#E9A4A5", "#511F23", "#FCEFEF"], "hsk6a-bt": ["#F2C8C8", "#511F23", "#FCEFEF"], "hsk6b": ["#E0A4C5", "#4B203A", "#FAEFF5"], "hsk6b-bt": ["#EDC8DB", "#4B203A", "#FAEFF5"], "dingshi": ["#CBAAE0", "#3E254D", "#F6F0F9"], "mn1": ["#B3B2EC", "#2E2B56", "#F1F1FC"], "mn2": ["#D0D0F3", "#2E2B56", "#F1F1FC"], "chengyu": ["#96BCED", "#143257", "#ECF3FC"], "huati": ["#8BC4D2", "#013843", "#E9F5F8"]}],
+  sea: ['Biển', ["#E7F6F8", "#7CCDD6", "#003C42"], {"thoidai2": ["#8CC8B0", "#003C2B", "#EAF6F1"], "hsk6a": ["#84C8BF", "#003C36", "#E9F6F4"], "hsk6a-bt": ["#B6DED8", "#003C36", "#E9F6F4"], "hsk6b": ["#82C6D2", "#003A45", "#E8F5F8"], "hsk6b-bt": ["#B5DCE4", "#003A45", "#E8F5F8"], "dingshi": ["#8BC2DE", "#00374F", "#EAF4FA"], "mn1": ["#99BCE5", "#133354", "#ECF3FC"], "mn2": ["#C1D7F0", "#133354", "#ECF3FC"], "chengyu": ["#A9B7E7", "#252E55", "#EFF2FC"], "huati": ["#B9B1E3", "#332A52", "#F2F1FB"]}],
+  tea: ['Vườn trà', ["#EFF5E9", "#B2C69B", "#293911"], {"thoidai2": ["#9DC5A4", "#173A20", "#ECF5EE"], "hsk6a": ["#ADC197", "#283712", "#F0F4EB"], "hsk6a-bt": ["#CDD9C0", "#283712", "#F0F4EB"], "hsk6b": ["#BCBD8E", "#353407", "#F3F3E9"], "hsk6b-bt": ["#D6D7BB", "#353407", "#F3F3E9"], "dingshi": ["#C7B88C", "#3D3003", "#F6F2E8"], "mn1": ["#CFB58C", "#432D04", "#F8F2E8"], "mn2": ["#E2D2BA", "#432D04", "#F8F2E8"], "chengyu": ["#D7B191", "#48290B", "#FAF1E9"], "huati": ["#DCAD99", "#4B2615", "#FBF0EB"]}],
+  mono: ['Một tông', ["#F4F0FC", "#C5B3EA", "#382A4F"], {"thoidai2": ["#B5A3DA", "#382752", "#F4F1FB"], "hsk6a": ["#C5B3EA", "#382752", "#F4F1FB"], "hsk6a-bt": ["#DCD1F3", "#382752", "#F4F1FB"], "hsk6b": ["#B5A3DA", "#382752", "#F4F1FB"], "hsk6b-bt": ["#D5CAED", "#382752", "#F4F1FB"], "dingshi": ["#C5B3EA", "#382752", "#F4F1FB"], "mn1": ["#B9A6DD", "#382752", "#F4F1FB"], "mn2": ["#DCD1F3", "#382752", "#F4F1FB"], "chengyu": ["#CCB9F1", "#382752", "#F4F1FB"], "huati": ["#BCA9E0", "#382752", "#F4F1FB"]}],
+};
+const palOf = p => PALS[p || S.pal] || PALS.sunset;
 function shelfOf(b){
-  if (SHELF[b.id]) return SHELF[b.id];
+  const pal = palOf()[2], col = pal[b.id] || Object.values(pal)[Math.max(0, READER.books.indexOf(b)) % 10];
+  if (SHELF[b.id]) return [...SHELF[b.id], ...col];
   const t = String(b.short || b.title).split('·')[0].trim().slice(0, 7);
-  return ['', t, t.slice(0, 4), 60, 380, 24, ...SPARE[Math.max(0, READER.books.indexOf(b)) % SPARE.length]];
+  return ['', t, t.slice(0, 4), 60, 380, 24, ...col];
 }
+function setPal(p){ S.pal = p; LS.set('pal', p); LS.set('palVoc', palOf()[1]); applySettings(); if (location.hash.includes('settings')) viewSettings(); }
 /* đặt 3 màu của cuốn đang mở (chỉ khi chọn màu "Theo sách") */
 function bookColors(){
   const d = document.documentElement.style, id = (CUR && CUR.book) || LS.get('book', (READER.books[0] || {}).id), b = READER.books.find(x => x.id === id);
-  const c = b ? shelfOf(b).slice(6) : SHELF.hsk6a.slice(6), on = S.accent === 'book';
+  const c = b ? shelfOf(b).slice(6) : palOf()[2].hsk6a, on = S.accent === 'book';
   ['--cloth', '--ink', '--wall'].forEach((k, i) => on && !(k === '--wall' && S.theme !== 'light') ? d.setProperty(k, c[i]) : d.removeProperty(k));
   requestAnimationFrame(() => { document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.querySelector('header')).backgroundColor; });
 }
@@ -1908,7 +1919,10 @@ function viewSettings(){
   CUR = null; renderDrawer(); $('#layout').className = 'layout'; $('#bar').hidden = true; $('#hdr').textContent = 'Cài đặt'; $('#topPg i').style.width = 0;
   const nb = notebook(), marks = Object.keys(localStorage).filter(k => k.startsWith('gt_marks_')).reduce((a, k) => a + Object.keys(JSON.parse(localStorage.getItem(k)) || {}).length, 0);
   $('#main').innerHTML = `<h2 style="margin:6px 0">Cài đặt</h2>
-  <div class="card"><h3>Màu giao diện</h3>
+  <div class="card"><h3>Màu bìa sách</h3>
+    <div class="pals">${Object.entries(PALS).map(([k, [n, , o]]) => `<button class="pal ${S.pal === k ? 'on' : ''}" onclick="setPal('${k}')" aria-pressed="${S.pal === k}"><span>${READER.books.map(b => `<i style="background:${(o[b.id] || o.hsk6a)[0]}"></i>`).join('')}</span>${n}</button>`).join('')}</div></div>
+  <div class="card"><h3>Màu trang và nút</h3>
+    <p>“Theo sách”: mở cuốn nào, trang lấy màu cuốn đó. Chọn màu khác thì cả web dùng một màu.</p>
     <div class="swatches">${ACCENTS.map(([v, n, c]) => `<button class="sw ${S.accent===v?'on':''}" onclick="setAccent('${v}')"><i style="background:${c}"></i>${n}</button>`).join('')}</div></div>
   <div class="card"><h3>Dữ liệu trên máy này</h3>
     <p>${READER.books.map(b => `${esc(b.short)}: <b>${pct(bookProg(b))}</b>`).join(' · ')}<br>Sổ từ: <b>${nb.length}</b> từ · Đánh dấu/ghi chú: <b>${marks}</b></p></div>

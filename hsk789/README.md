@@ -33,6 +33,6 @@ Mọi file nghe nằm ở repo `thynga-audio` (`audio/<sách>/<bài>/…`). Sác
 - `mn2` (đề 北大): sách không kèm file nghe, đọc bằng giọng 晓晓 · 云希 theo 听力材料
 
 ## Giao diện "Giá sách"
-- Thêm sách mới: khai 1 dòng trong `SHELF` (index.html): chữ nhỏ trên gáy, tên trên gáy, tên trên bìa, rộng, cao, cỡ chữ, màu bìa, màu chữ, màu nền. Chưa khai vẫn hiện được với màu tạm.
+- Thêm sách mới: khai 1 dòng trong `SHELF` (index.html): chữ nhỏ trên gáy, tên trên gáy, tên trên bìa, rộng, cao, cỡ chữ. Màu khai trong `PALS` (mỗi bộ màu một dòng). Chưa khai vẫn hiện được với tên và màu tạm.
 - Chữ tiêu đề dùng `fonts/title/` (Noto Serif SC, OFL), chỉ chứa chữ có trong tên sách/bài. Thêm sách thì chạy lại `make_title_font.py` (cách chạy ghi trong file).
 - Màu lưu ở `gt_skin`; mặc định `book` = theo từng cuốn.
