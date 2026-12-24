@@ -603,6 +603,11 @@ body:not(.in-lesson) #topPg{display:none}
 @media (min-width:700px){ #main:has(>.card){columns:2;column-gap:14px} #main:has(>.card)>.card{break-inside:avoid;margin:0 0 14px} #main:has(>.card)>h2{column-span:all;margin-bottom:14px!important} }
 @media (min-width:900px){ .layout:not(.inlesson) .nbgrid{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))} }
 body.focus .layout.inlesson{display:block;padding:0} body.focus .layout.inlesson #main{border-radius:0;box-shadow:none;padding-left:6vw;padding-right:6vw} body.focus #bar{left:50%!important}
+#ansPanel:not(.show),#sheet:not(.show),#pop:not(.show){box-shadow:none}   /* bảng đang ẩn không để lộ vệt bóng ở mép màn hình */
+/* Dòng ghi tên người thiết kế: con dấu nhỏ ở góc phải chân trang giá sách */
+body.home .wrap{padding-bottom:max(14px,env(safe-area-inset-bottom))} body.home #main{display:flex;flex-direction:column;min-height:calc(100vh - 106px);min-height:calc(100dvh - 106px)}
+.sig{display:flex;align-items:center;gap:7px;margin:auto 0 0 auto;padding:36px 0 0;font-size:12px;line-height:1.3;color:var(--muted)} .sig b{font-weight:600;color:var(--text)}
+.sig svg{width:22px;height:22px;flex:none;transform:rotate(-3deg)}
 @media (prefers-reduced-motion:reduce){ .obook.anim{animation:none} .spine,.stab,body,header,.plank{transition:none} }
 </style>
 </head>
@@ -1473,7 +1478,7 @@ function viewLibrary(anim){
     return `<button class="tl ${nl && l.id === nl.id ? 'cur' : ''}" ${l.file ? '' : 'disabled'} onclick="go('#/${k}')"><span class="n">${l.no || l.mk || (/复习/.test(l.title) ? '复' : '练')}</span><span class="t">${esc(l.title)}</span><span class="p">${done[k] || v >= 1 ? '<span class="done">✓</span>' : v ? pct(v) : ''}</span></button>`; };
   $('#main').innerHTML = `<div class="shelf" style="--n:${READER.books.length - 1}">${READER.books.map(b => b.id === book.id ? open(b) : spine(b)).join('')}</div><div class="plank" aria-hidden="true"></div>
     <div class="toch"><h2>目录</h2><span>${esc(book.title)}</span></div>
-    <div class="toc ${units.length === 1 ? 'one' : units.length > 8 ? 'cols' : ''}">${units.map(u => `<div class="tu"><h3>${esc(u.n || '')}</h3><div class="ti">${u.L.map(row).join('')}</div></div>`).join('')}</div>`;
+    <div class="toc ${units.length === 1 ? 'one' : units.length > 8 ? 'cols' : ''}">${units.map(u => `<div class="tu"><h3>${esc(u.n || '')}</h3><div class="ti">${u.L.map(row).join('')}</div></div>`).join('')}</div>${SIG}`;
   $$('.spine').forEach(x => x.onclick = () => { LS.set('book', x.dataset.b); const y = scrollY; viewLibrary(true); scrollTo(0, y); });
   if (nl) loadScript(nl.file).then(() => { const L = READER.lessons[book.id + '/' + nl.id], el = $('#oTx'); if (el && L && LS.get('book', book.id) === book.id) el.innerHTML = `<p>${esc(excerpt(L))}</p>`; }).catch(() => {});
 }
@@ -1525,6 +1530,7 @@ function rerender(first){
 addEventListener('scroll', () => { document.body.classList.toggle('scrolled', scrollY > 90); glossTick(); if (CUR) LS.set('pos_'+CUR.book+'/'+CUR.id, scrollY); }, { passive: true });
 
 /* ---------- Vẽ khối ---------- */
+const SIG = `<div class="sig"><svg viewBox="0 0 68 68" aria-hidden="true"><rect x="2" y="2" width="64" height="64" rx="11" fill="#B5412E"/><rect x="7" y="7" width="54" height="54" rx="7" fill="none" stroke="#FFF6EF" stroke-width="2"/><g fill="#FFF6EF" font-family="'Be Vietnam Pro',sans-serif" font-weight="700" font-size="22" text-anchor="middle"><text x="34" y="31">Thy</text><text x="34" y="51">nga</text></g></svg><span>Designed by <b>Thynga</b></span></div>`;
 const KE = id => /^sl/.test(id) ? '单元' : '课';   // cách gọi bài: 速记手册 chia theo 单元
 const LET = 'ABCDEFGHIJKLMNOPQRST', NUMC = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳';
 /* 题解 của sách (nếu có) */
