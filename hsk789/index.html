@@ -488,7 +488,8 @@ body:not(.in-lesson) #topPg{display:none}
 .spine:hover{transform:translateY(-14px)}
 .spine .tp{font-size:13px;font-weight:700;line-height:1.25;max-width:42px;text-align:center}
 .spine .sp{writing-mode:vertical-rl;font-family:var(--title);font-weight:900;font-size:var(--f);letter-spacing:4px;white-space:nowrap}
-.spine .pc{font-size:12px;font-weight:700}
+.spine .pc{font-size:12px;font-weight:700} .spine .pc{min-height:1.3em}
+.spine .sp{flex:1;display:flex;align-items:center;justify-content:center;width:100%;margin:10px 0;border:solid color-mix(in srgb,var(--k) 38%,transparent);border-width:3px 0;border-style:double none}
 .obook{flex:1 1 520px;min-width:0;height:430px;display:flex;border-radius:8px 14px 14px 8px;background:var(--card);box-shadow:0 26px 40px -22px color-mix(in srgb,var(--k) 70%,transparent);position:relative}
 .obook.anim{animation:openbook .55s cubic-bezier(.2,.8,.2,1);transform-origin:left center}
 @keyframes openbook{from{transform:perspective(1600px) rotateY(-38deg);opacity:.4}}
@@ -581,9 +582,9 @@ body:not(.in-lesson) #topPg{display:none}
 
 /* ---- Thanh nghe ---- */
 #bar{background:color-mix(in srgb,var(--ink) 88%,#000);color:#fff;border-radius:26px;padding:10px 16px} [data-theme="dark"] #bar{background:#463868}
-#bar button{color:#fff} #bar button.big{background:#F3CE62;color:#3A2A00} #bar input[type=range]{accent-color:#F3CE62}
+#bar button{color:#fff} #bar button.big{background:#F3D2A4;color:#3A2A00} #bar input[type=range]{accent-color:#F3D2A4}
 #bar.mini{padding:7px 22px 7px 7px;font-weight:600;font-size:15px} #bar .minilbl{display:flex;align-items:center;gap:12px} #bar:not(.mini) .minilbl{display:none}
-#bar .minilbl i{width:44px;height:44px;border-radius:50%;background:#F3CE62;color:#3A2A00;display:grid;place-items:center} #bar .minilbl svg{width:18px;height:18px}
+#bar .minilbl i{width:44px;height:44px;border-radius:50%;background:#F3D2A4;color:#3A2A00;display:grid;place-items:center} #bar .minilbl svg{width:18px;height:18px}
 
 /* ---- Menu, thẻ, cài đặt ---- */
 #drawer .pn{background:var(--wall)} .mi2{border:0;box-shadow:none;border-radius:18px} .mi2.on{background:var(--ink);color:#fff} .mi2.on small{color:inherit;opacity:.85} .mi2.on .ic{background:rgba(255,255,255,.18);color:#fff} [data-theme="dark"] .mi2.on{background:#4A3A70}
@@ -700,7 +701,7 @@ function loadScript(src){
 }
 
 /* ================= CÀI ĐẶT HIỂN THỊ ================= */
-const ACCENTS = [['book','Theo sách','conic-gradient(#F3CE62 0 20%,#B49DF2 0 40%,#86B8F4 0 60%,#F597B4 0 80%,#7CD3AF 0)'],['lavender','Oải hương','#B9A6EE'],['sakura','Anh đào','#F4B3CA'],['peach','Đào','#F8BB9D'],['butter','Vàng bơ','#F3D98A'],
+const ACCENTS = [['book','Theo sách','conic-gradient(#E5AA8A,#E9A4A5,#E0A4C5,#CBAAE0,#96BCED,#E5AA8A)'],['lavender','Oải hương','#B9A6EE'],['sakura','Anh đào','#F4B3CA'],['peach','Đào','#F8BB9D'],['butter','Vàng bơ','#F3D98A'],
   ['mint','Bạc hà','#9AD9BE'],['sky','Bầu trời','#A7CBF1'],['lilac','Tử đinh hương','#DDB2E2'],['sage','Xô thơm','#B5D0AC'],['mocha','Mocha','#D5BFAE'],['nhattam','Xanh Nhất Tâm','#1F7D3A']];
 function setAccent(a){ S.accent = a; LS.set('skin', a); applySettings(); if (location.hash.includes('settings')) viewSettings(); }
 
@@ -714,18 +715,18 @@ const S = {
    Sách mới chưa khai ở đây vẫn hiện được: lấy tên ngắn trong books.js và màu theo thứ tự SPARE.
    [chữ nhỏ trên gáy, tên trên gáy, tên trên bìa, rộng, cao, cỡ chữ gáy, màu bìa, màu chữ, màu nền] */
 const SHELF = {
-  thoidai2:   ['时代', '报刊阅读 下', '报刊阅读', 56, 388, 25, '#F3CE62', '#463300', '#FBF3D4'],
-  hsk6a:      ['HSK6 上', '标准教程', '标准教程', 60, 410, 28, '#B49DF2', '#2C1766', '#ECE6FC'],
-  'hsk6a-bt': ['HSK6 上', '练习册', '练习册', 52, 410, 25, '#DCAEE8', '#4D1259', '#F8E9FB'],
-  hsk6b:      ['HSK6 下', '标准教程', '标准教程', 60, 410, 28, '#86B8F4', '#0B2C5E', '#E0EDFD'],
-  'hsk6b-bt': ['HSK6 下', '练习册', '练习册', 52, 410, 25, '#A5DCEB', '#083E4D', '#E3F6FA'],
-  dingshi:    ['顶石', '高级综合教程', '高级综合', 66, 372, 27, '#F597B4', '#5E0B2B', '#FDE7EE'],
-  huati:      ['话题', '阅读与表达', '话题阅读', 74, 392, 30, '#8F98F0', '#141B66', '#E5E7FD'],
-  chengyu:    ['136 则', '成语故事', '成语故事', 96, 352, 40, '#FFA27F', '#5E1C05', '#FFEAE0'],
-  mn1:        ['北语', '模拟试卷', '模拟试卷', 48, 398, 24, '#7CD3AF', '#073F2B', '#DDF5EA'],
-  mn2:        ['北大', '模拟题集', '模拟题集', 48, 398, 24, '#BCDC86', '#2B4206', '#EFF7DE']
+  thoidai2:   ['时代', '报刊阅读 下', '报刊阅读', 56, 388, 25, '#E5AA8A', '#4F2407', '#FBF0EA'],
+  hsk6a:      ['HSK6 上', '标准教程', '标准教程', 60, 410, 28, '#E9A4A5', '#511F23', '#FCEFEF'],
+  'hsk6a-bt': ['HSK6 上', '练习册', '练习册', 52, 410, 25, '#F2C8C8', '#511F23', '#FCEFEF'],
+  hsk6b:      ['HSK6 下', '标准教程', '标准教程', 60, 410, 28, '#E0A4C5', '#4B203A', '#FAEFF5'],
+  'hsk6b-bt': ['HSK6 下', '练习册', '练习册', 52, 410, 25, '#EDC8DB', '#4B203A', '#FAEFF5'],
+  dingshi:    ['顶石', '高级综合教程', '高级综合', 66, 372, 27, '#CBAAE0', '#3E254D', '#F6F0F9'],
+  huati:      ['话题', '阅读与表达', '话题阅读', 74, 392, 30, '#8BC4D2', '#013843', '#E9F5F8'],
+  chengyu:    ['136 则', '成语故事', '成语故事', 96, 352, 40, '#96BCED', '#143257', '#ECF3FC'],
+  mn1:        ['北语', '模拟试卷', '模拟试卷', 48, 398, 24, '#B3B2EC', '#2E2B56', '#F1F1FC'],
+  mn2:        ['北大', '模拟题集', '模拟题集', 48, 398, 24, '#D0D0F3', '#2E2B56', '#F1F1FC']
 };
-const SPARE = [['#F3CE62','#463300','#FBF3D4'],['#86B8F4','#0B2C5E','#E0EDFD'],['#F597B4','#5E0B2B','#FDE7EE'],['#7CD3AF','#073F2B','#DDF5EA']];
+const SPARE = [['#E5AA8A','#4F2407','#FBF0EA'],['#CBAAE0','#3E254D','#F6F0F9'],['#96BCED','#143257','#ECF3FC'],['#8BC4D2','#013843','#E9F5F8']];
 function shelfOf(b){
   if (SHELF[b.id]) return SHELF[b.id];
   const t = String(b.short || b.title).split('·')[0].trim().slice(0, 7);
@@ -1436,7 +1437,7 @@ function viewLibrary(anim){
   if (window.VOCAB) syncKnown();
   const due = dueCount(); $('#vocDue').textContent = `${due} thẻ cần ôn`;
   const spine = b => { const [tp, sp, , w, H, f, c, k] = shelfOf(b);
-    return `<button class="spine" data-b="${b.id}" style="--w:${w}px;--h:${H}px;--f:${f}px;--c:${c};--k:${k}" aria-label="${esc(b.title)}" title="${esc(b.title)}"><span class="tp">${esc(tp)}</span><span class="sp">${esc(sp)}</span><span class="pc">${pct(bookProg(b))}</span></button>`; };
+    return `<button class="spine" data-b="${b.id}" style="--w:${w}px;--h:${H}px;--f:${f}px;--c:${c};--k:${k}" aria-label="${esc(b.title)}" title="${esc(b.title)}"><span class="tp">${esc(tp)}</span><span class="sp">${esc(sp)}</span><span class="pc">${bookProg(b) > 0 ? pct(bookProg(b)) : ''}</span></button>`; };
   const open = b => { const [tp, , cv, , , , c, k] = shelfOf(b), l = nextLesson(b), v = l ? lessonProg(b.id + '/' + l.id) : 0, bp = bookProg(b), nd = b.lessons.filter(x => done[b.id + '/' + x.id] || lessonProg(b.id + '/' + x.id) >= 1).length;
     return `<article class="obook ${anim === true ? 'anim' : ''}" style="--c:${c};--k:${k}"><div class="ocover"><div class="r1"><span>${esc(tp)}</span><h2>${esc(cv)}</h2></div>
         <div><div class="cn">Xong ${nd}/${b.lessons.length} bài, đã học ${pct(bp)}</div><div class="br"><i style="width:${pct(bp)}"></i></div></div></div>

@@ -15,7 +15,7 @@ if(!th){try{t=(JSON.parse(localStorage.getItem('sjvocab79.options.v1'))||{}).the
 var dark=t==='dark'||(t==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
 document.documentElement.setAttribute('data-theme',dark?'dark':'light');
 /* [nền, thẻ, đậm] — "book" (Theo sách): trang từ vựng dùng màu hồng */
-var A={book:['#FDE7EE','#F597B4','#5E0B2B'],lavender:['#F3EFFC','#C3B2F0','#2E2156'],sakura:['#FCEFF4','#F4B3CA','#5A1C35'],peach:['#FDF1EA','#F8BB9D','#5A2512'],butter:['#FBF6E4','#F3D98A','#4A380C'],mint:['#EBF6F0','#9AD9BE','#173F31'],
+var A={book:['#FDEEF1','#EAA9BA','#541C2F'],lavender:['#F3EFFC','#C3B2F0','#2E2156'],sakura:['#FCEFF4','#F4B3CA','#5A1C35'],peach:['#FDF1EA','#F8BB9D','#5A2512'],butter:['#FBF6E4','#F3D98A','#4A380C'],mint:['#EBF6F0','#9AD9BE','#173F31'],
  sky:['#EDF4FC','#A7CBF1','#18324F'],lilac:['#F9EEFA','#DDB2E2','#421B47'],sage:['#EFF4EC','#B5D0AC','#253822'],mocha:['#F5EFEA','#D5BFAE','#3D2A1F'],nhattam:['#E9F5EC','#A9DAB6','#0F4A22']};
 var a=A[g('skin')||'book']||A.book,r=document.documentElement.style;['--c-wall','--c-cloth','--c-dark'].forEach(function(k,i){r.setProperty(k,a[i])});})();
 </script>
@@ -263,7 +263,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--mustard)}
 @font-face{font-family:"Title SC";src:url(fonts/title/noto-serif-sc-900.woff2) format("woff2");font-weight:900;font-display:swap}
 :root[data-theme="light"]{--bg:var(--c-wall);--cloth:var(--c-cloth);--ink:color-mix(in srgb,var(--c-dark) 78%,#201E24);--muted:color-mix(in srgb,var(--c-dark) 48%,#7A7078);--line:color-mix(in srgb,var(--c-cloth) 42%,#fff);--soft:color-mix(in srgb,var(--c-cloth) 18%,#fff);
   --mustard:var(--c-dark);--mustard-ink:#fff;--starline:#B97F07;--panel:var(--c-cloth);--inset:rgba(255,255,255,.55);--sq:#fff}
-:root[data-theme="dark"]{--bg:#1D1433;--card:#2A1F45;--ink:#F2ECFF;--muted:#B8ABD6;--line:#43346A;--soft:#352857;--cloth:var(--c-cloth);--mustard:var(--c-cloth);--mustard-ink:var(--c-dark);--starline:#F3CE62;--panel:color-mix(in srgb,var(--c-cloth) 24%,#2A1F45);--inset:rgba(0,0,0,.18);--sq:#2A1F45;--ok:#7FD6A0;--okbg:#234034;--miss:#FF9C8A;--missbg:#4A2440}
+:root[data-theme="dark"]{--bg:#1D1433;--card:#2A1F45;--ink:#F2ECFF;--muted:#B8ABD6;--line:#43346A;--soft:#352857;--cloth:var(--c-cloth);--mustard:var(--c-cloth);--mustard-ink:var(--c-dark);--starline:#F3D2A4;--panel:color-mix(in srgb,var(--c-cloth) 24%,#2A1F45);--inset:rgba(0,0,0,.18);--sq:#2A1F45;--ok:#7FD6A0;--okbg:#234034;--miss:#FF9C8A;--missbg:#4A2440}
 .stbtn.on path,.bk-h b path{fill:#F3B62E}
 .iconbtn{background:var(--card);color:var(--ink)} .iconbtn svg{width:20px;height:20px;display:block}
 .screen,#home{max-width:none}
@@ -273,7 +273,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--mustard)}
 #home .cols{display:grid;gap:26px;margin-top:20px}
 .pv1{background:var(--panel);border-radius:26px;padding:26px 20px 28px;text-align:center;display:flex;flex-direction:column;align-items:center}
 .pv1 .lb{font-size:15px;font-weight:600;margin-bottom:18px} .pv1 .lb b{font-family:"Title SC",var(--han);font-size:22px;margin-right:6px}
-#home.nb .pv1 .lb b{font-family:var(--ui);font-size:18px} .bhero .play{background:#F3CE62;color:#3A2A00}
+#home.nb .pv1 .lb b{font-family:var(--ui);font-size:18px} .bhero .play{background:#F3D2A4;color:#3A2A00}
 .mzg{display:inline-flex;max-width:100%;border:3px solid var(--grid,var(--ink));background:var(--card);--grid:var(--c-dark)} :root[data-theme="dark"] .mzg{--grid:var(--c-cloth)}
 .mzg span{position:relative;width:min(var(--s),calc((100vw - 90px) / var(--n)));aspect-ratio:1;display:grid;place-items:center;font-family:var(--han);font-weight:700;line-height:1;container-type:inline-size}
 .mzg span+span{border-left:2px solid var(--grid)}
@@ -287,15 +287,15 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--mustard)}
 .today{border-radius:22px;margin:14px 0 0;padding:14px 20px} .today b{font-size:32px} .bankcard{margin:12px 0 0;border-radius:22px}
 .maph{font-size:44px;font-weight:700;letter-spacing:-1px;line-height:1.15;margin:0} .mapp{margin:8px 0 0;font-size:16px;line-height:1.55;color:var(--ink)}
 #units .vol{font-size:16px;margin:18px 0 8px;color:var(--ink)} .map{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}
-.sq1{aspect-ratio:1;min-width:0;border-radius:9px;background:var(--b,var(--sq));color:var(--t,var(--ink));font-size:14px;font-weight:600;padding:0;position:relative} .sq1.on{box-shadow:0 0 0 3px #F3CE62}
-.sq1.due::after{content:"";position:absolute;right:4px;top:4px;width:8px;height:8px;border-radius:50%;background:#F3CE62;box-shadow:0 0 0 1.5px var(--c-dark)}
+.sq1{aspect-ratio:1;min-width:0;border-radius:9px;background:var(--b,var(--sq));color:var(--t,var(--ink));font-size:14px;font-weight:600;padding:0;position:relative} .sq1.on{box-shadow:0 0 0 3px #F3D2A4}
+.sq1.due::after{content:"";position:absolute;right:4px;top:4px;width:8px;height:8px;border-radius:50%;background:#F3D2A4;box-shadow:0 0 0 1.5px var(--c-dark)}
 .mapl{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin:14px 0 0;color:var(--muted)} .mapl i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px}
 .nbr{border-radius:16px;padding:10px 10px 10px 14px} .nbchips button{border:0;padding:8px 14px}
 .study{max-width:860px} #study .card{background:var(--panel);border-radius:26px;padding:28px 24px}
 .hanzi{font-size:inherit} .card.flipped .hanzi{font-size:inherit;margin:0} .hanzi .big{font-size:clamp(40px,9vw,72px)} .hanzi .mzg{--s:150px} .card.flipped .hanzi .mzg{--s:104px}
 .py{color:var(--ink);font-weight:600;margin-top:16px} .hint,.en,.pos,.src,.ex .v,.note label{color:color-mix(in srgb,var(--ink) 82%,var(--panel))} .pos{border-color:currentColor}
 .ex{border:0;background:var(--inset);border-radius:16px;padding:10px 18px} .note{border:0;padding-top:0} .note textarea{border:0;background:var(--card)}
-.act.miss{border:0;background:var(--card)} .say{border:0;border-radius:50%;background:#F3CE62;color:#3A2A00;display:grid;place-items:center} .say svg{width:24px;height:24px}
+.act.miss{border:0;background:var(--card)} .say{border:0;border-radius:50%;background:#F3D2A4;color:#3A2A00;display:grid;place-items:center} .say svg{width:24px;height:24px}
 .stats,.qprompt,.opt{border-radius:22px} .uhead .big{font-family:"Title SC",var(--han)}
 .wrongs,.relist{border-radius:22px}
 @media (max-width:640px){ .top{flex-wrap:wrap} .tabs{order:5;width:100%;grid-template-columns:repeat(3,1fr)} .tabs button{padding:8px 4px} .maph{font-size:34px} }
@@ -566,7 +566,7 @@ function renderHome(){
     if(p>0){b.style.setProperty('--b',p<.5?`color-mix(in srgb,var(--c-cloth) ${Math.round(28+p*144)}%,var(--sq))`:`color-mix(in srgb,var(--c-dark) ${Math.round((p-.5)*200)}%,var(--c-cloth))`);b.style.setProperty('--t',p>.6?'#fff':p>.2?'var(--c-dark)':'var(--ink)')}
     b.textContent=u.unit;b.title=b.ariaLabel=`${u.label}: ${u.cards[0].h} … ${u.cards[u.cards.length-1].h}, đã học ${u.cards.length-s.n}/${u.cards.length}${s.d?', '+s.d+' cần ôn':''}`;
     b.onclick=()=>{SEL[O.tab]=i;renderHome();if(innerWidth<700)$('preview').scrollIntoView({behavior:'smooth',block:'center'})};map.appendChild(b)});
-  if(list.length)box.insertAdjacentHTML('beforeend','<div class="mapl"><span><i style="background:var(--sq)"></i>Chưa học</span><span><i style="background:var(--c-cloth)"></i>Đang học</span><span><i style="background:var(--c-dark)"></i>Đã thuộc</span><span><i style="background:#F3CE62;border-radius:50%;width:9px;height:9px;vertical-align:0"></i>Có thẻ cần ôn</span></div>');
+  if(list.length)box.insertAdjacentHTML('beforeend','<div class="mapl"><span><i style="background:var(--sq)"></i>Chưa học</span><span><i style="background:var(--c-cloth)"></i>Đang học</span><span><i style="background:var(--c-dark)"></i>Đã thuộc</span><span><i style="background:#F3D2A4;border-radius:50%;width:9px;height:9px;vertical-align:0"></i>Có thẻ cần ôn</span></div>');
   renderPreview();
   if(O.tab==='nb')box.insertAdjacentHTML('beforeend',nbManager());
   const dueSet=new Set();DATA.forEach(u=>u.cards.forEach(c=>{const id=cid(u,c);if(isDue(id))dueSet.add(id)}));const due=dueSet.size;
