@@ -376,5 +376,49 @@ READER.books = [
       { id: "h13_2", no: 47, mk: "13-2", unit: "话题13 天下一家，休戚与共", title: "共同构建人类命运共同体", file: "data/huati/h13_2.js", audio: true },
       { id: "h13_3", no: 48, mk: "13-3", unit: "话题13 天下一家，休戚与共", title: "携手迎接挑战，合作开创未来", file: "data/huati/h13_3.js", audio: true }
     ]
-  }
+  },
+  {
+    id: "cc1", title: "成功之路 · 冲刺篇（第一册）", short: "成功之路 · 冲刺 1",
+    lessons: [
+      { id: "bai01", no: 1, unit: "", title: "京城风貌", file: "data/cc1/bai01.js", audio: true },
+      { id: "bai02", no: 2, unit: "", title: "代际关系", file: "data/cc1/bai02.js", audio: true },
+      { id: "bai03", no: 3, unit: "", title: "国色天香", file: "data/cc1/bai03.js", audio: true },
+      { id: "bai04", no: 4, unit: "", title: "文人茶话", file: "data/cc1/bai04.js", audio: true },
+      { id: "bai05", no: 5, unit: "", title: "超越平凡", file: "data/cc1/bai05.js", audio: true },
+      { id: "bai06", no: 6, unit: "", title: "秦俑古韵", file: "data/cc1/bai06.js", audio: true },
+    ]
+  },
+  {
+    id: "cc2", title: "成功之路 · 冲刺篇（第二册）", short: "成功之路 · 冲刺 2",
+    lessons: [
+      { id: "bai07", no: 7, unit: "", title: "治理沙化", file: "data/cc2/bai07.js", audio: true },
+      { id: "bai08", no: 8, unit: "", title: "女性话题", file: "data/cc2/bai08.js", audio: true },
+      { id: "bai09", no: 9, unit: "", title: "人与动物", file: "data/cc2/bai09.js", audio: true },
+      { id: "bai10", no: 10, unit: "", title: "国画大师", file: "data/cc2/bai10.js", audio: true },
+      { id: "bai11", no: 11, unit: "", title: "学子访谈", file: "data/cc2/bai11.js", audio: true },
+      { id: "bai12", no: 12, unit: "", title: "心灵关怀", file: "data/cc2/bai12.js", audio: true },
+    ]
+  },
+  {
+    id: "cg1", title: "成功之路 · 成功篇（第一册）", short: "成功之路 · 成功 1",
+    lessons: [
+      { id: "bai01", no: 1, unit: "", title: "可可西里", file: "data/cg1/bai01.js", audio: true },
+      { id: "bai02", no: 2, unit: "", title: "京剧人生", file: "data/cg1/bai02.js", audio: true },
+      { id: "bai03", no: 3, unit: "", title: "客家土楼", file: "data/cg1/bai03.js", audio: true },
+      { id: "bai04", no: 4, unit: "", title: "探索与发现", file: "data/cg1/bai04.js", audio: true },
+      { id: "bai05", no: 5, unit: "", title: "深情父亲", file: "data/cg1/bai05.js", audio: true },
+      { id: "bai06", no: 6, unit: "", title: "人口战略", file: "data/cg1/bai06.js", audio: true },
+    ]
+  },
+  {
+    id: "cg2", title: "成功之路 · 成功篇（第二册）", short: "成功之路 · 成功 2",
+    lessons: [
+      { id: "bai07", no: 7, unit: "", title: "古迹今日", file: "data/cg2/bai07.js", audio: true },
+      { id: "bai08", no: 8, unit: "", title: "哲学问题", file: "data/cg2/bai08.js", audio: true },
+      { id: "bai09", no: 9, unit: "", title: "西湖文化", file: "data/cg2/bai09.js", audio: true },
+      { id: "bai10", no: 10, unit: "", title: "西部采风", file: "data/cg2/bai10.js", audio: true },
+      { id: "bai11", no: 11, unit: "", title: "可持续发展", file: "data/cg2/bai11.js", audio: true },
+      { id: "bai12", no: 12, unit: "", title: "鲁迅·故乡", file: "data/cg2/bai12.js", audio: true },
+    ]
+  },
 ];

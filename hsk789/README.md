@@ -29,6 +29,7 @@ Cài đặt → Đồng bộ (GitHub): dán token có quyền **gist** trên m�
 ## File nghe
 Mọi file nghe nằm ở repo `thynga-audio` (`audio/<sách>/<bài>/…`). Sách mới: thêm id vào `AUDIO_HOST` trong `index.html`.
 - `dingshi` (顶石中文), `chengyu` (成语故事): giọng 晓晓 cho 课文/故事
+- `cc1`, `cc2` (成功之路 冲刺篇 1–2), `cg1`, `cg2` (成功之路 成功篇 1–2): giọng 晓晓 cho 课文. Đáp án: `cg1` theo sách, ba cuốn còn lại sách không có đáp án nên do Claude làm
 - `mn1` (đề 北语): file nghe gốc của sách, cắt theo cụm câu (`t1`–`t7` = nghe, `k92`–`k98` = dịch nói + khẩu ngữ)
 - `mn2` (đề 北大): sách không kèm file nghe, đọc bằng giọng 晓晓 · 云希 theo 听力材料
 
