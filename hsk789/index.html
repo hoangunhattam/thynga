@@ -526,7 +526,7 @@ body:not(.in-lesson) #topPg{display:none}
   .shelf{flex-wrap:wrap} .obook{order:-1;flex:1 1 100%;margin-bottom:26px}
   .spine{flex:1 1 calc((100% - var(--n) * 7px) / var(--n) - 1px);min-width:0}
 }
-@media (min-width:1001px) and (max-width:1200px){ .obook{height:300px} .ocover h2{font-size:42px} .spine{height:calc(var(--h) * .84)} .spine .sp{font-size:calc(var(--f) * .88);letter-spacing:2px} }   /* iPad ngang: cả giá sách nằm gọn trong màn hình */
+@media (min-width:1001px) and (max-width:1200px){ .obook{height:300px} .ocover{padding-top:20px;padding-bottom:18px} .ocover h2{font-size:34px;letter-spacing:6px} .spine{height:calc(var(--h) * .84)} .spine .sp{font-size:calc(var(--f) * .88);letter-spacing:2px} }   /* iPad ngang: cả giá sách nằm gọn trong màn hình */
 @media (max-width:640px){
   .plank{margin:0 -16px} .shelf{gap:4px;padding-top:8px} .shelf{row-gap:22px} .obook{margin-bottom:4px} .spine{flex-basis:calc((100% - 32px) / 8 - 1px);height:calc(var(--h) * .56);padding:8px 0 7px;box-shadow:inset 3px 0 0 rgba(255,255,255,.22),inset -2px 0 0 rgba(0,0,0,.08)}
   .spine .tp{font-size:11px;max-width:38px} .spine .sp{font-size:clamp(14px,calc(var(--f) * .62),20px);letter-spacing:1px} .spine .pc{font-size:9.5px}
