@@ -393,6 +393,7 @@ details.key div{background:var(--brand-l);border-radius:10px;padding:8px 12px;ma
 @media (min-width:760px){ .vlist{grid-template-columns:1fr 1fr} }
 .vrow{display:grid;grid-template-columns:96px 1fr;grid-template-rows:auto auto;gap:0 10px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px;align-items:center}
 .vrow .vw{grid-row:1/3;font-size:20px;font-weight:700}
+.vrow .vx{grid-column:1/3;font-size:15px;line-height:1.6;color:var(--text);margin-top:6px;padding:5px 10px}
 .vrow .vp{font-size:13.5px;color:var(--brand)} .vrow .vm{font-size:13.5px;color:var(--muted)}
 .aud{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:12px 0}
 .aud audio{width:100%;margin:8px 0 4px}
@@ -520,14 +521,15 @@ body:not(.in-lesson) #topPg{display:none}
 .tl .n{flex:0 0 26px;font-size:14px;font-weight:700;color:var(--muted)} .tl .t{flex:1;font-family:var(--zh);font-size:18px;line-height:1.3} .tl .p{font-size:14px;font-weight:700}
 .tl.cur .t{font-weight:700}
 @media (min-width:900px){ .plank{margin:0 -40px} }
-@media (min-width:1001px) and (max-width:1600px){ .shelf{gap:5px} .spine{flex-basis:calc(var(--w) * .74)} .spine .sp{font-size:calc(var(--f) * .9)} .spine .tp{font-size:12px} }   /* 14 cuốn: gáy mỏng lại để cuốn đang mở đủ rộng */
-@media (max-width:1000px){   /* iPad dọc, điện thoại: sách đang mở nằm trên, gáy sách xếp một hàng bên dưới */
+@media (min-width:1201px) and (max-width:1600px){ .shelf{gap:5px} .spine{flex-basis:calc(var(--w) * .74)} .spine .sp{font-size:calc(var(--f) * .9)} .spine .tp{font-size:12px} }   /* 16 cuốn: gáy mỏng lại để cuốn đang mở đủ rộng */
+@media (max-width:1200px){   /* iPad, điện thoại: sách đang mở nằm trên, gáy sách xếp một hàng bên dưới */
   .shelf{flex-wrap:wrap} .obook{order:-1;flex:1 1 100%;margin-bottom:26px}
   .spine{flex:1 1 calc((100% - var(--n) * 7px) / var(--n) - 1px);min-width:0}
 }
+@media (min-width:1001px) and (max-width:1200px){ .obook{height:300px} .ocover h2{font-size:42px} .spine{height:calc(var(--h) * .84)} .spine .sp{font-size:calc(var(--f) * .88);letter-spacing:2px} }   /* iPad ngang: cả giá sách nằm gọn trong màn hình */
 @media (max-width:640px){
-  .plank{margin:0 -16px} .shelf{gap:4px;padding-top:8px} .spine{flex-basis:calc((100% - var(--n) * 4px) / var(--n) - 1px);height:calc(var(--h) * .56);padding:8px 0 7px;box-shadow:inset 3px 0 0 rgba(255,255,255,.22),inset -2px 0 0 rgba(0,0,0,.08)}
-  .spine .tp{font-size:9.5px;max-width:27px} .spine .sp{font-size:clamp(14px,calc(var(--f) * .62),20px);letter-spacing:1px} .spine .pc{font-size:9.5px}
+  .plank{margin:0 -16px} .shelf{gap:4px;padding-top:8px} .shelf{row-gap:22px} .obook{margin-bottom:4px} .spine{flex-basis:calc((100% - 32px) / 8 - 1px);height:calc(var(--h) * .56);padding:8px 0 7px;box-shadow:inset 3px 0 0 rgba(255,255,255,.22),inset -2px 0 0 rgba(0,0,0,.08)}
+  .spine .tp{font-size:11px;max-width:38px} .spine .sp{font-size:clamp(14px,calc(var(--f) * .62),20px);letter-spacing:1px} .spine .pc{font-size:9.5px}
   .obook{height:auto;min-height:300px} .ocover{flex-basis:31%;padding:16px 10px 14px 18px} .ocover .r1{flex-direction:column;gap:10px;font-size:14px} .ocover h2{font-size:30px;letter-spacing:3px} .ocover .cn{font-size:13px}
   .opage{padding:20px 16px 18px 18px} .opage h3{font-size:21px;margin-right:30px} .opage .tx{font-size:17px;line-height:1.7} .opage .tx p{-webkit-line-clamp:4} .ribbon{right:14px;width:20px;height:56px} .cta{height:46px;padding:0 18px;font-size:15px}
 }
@@ -734,14 +736,16 @@ const SHELF = {
   cc1:        ['冲刺 1', '成功之路', '冲刺篇一', 58, 402, 27],
   cc2:        ['冲刺 2', '成功之路', '冲刺篇二', 58, 402, 27],
   cg1:        ['成功 1', '成功之路', '成功篇一', 64, 380, 27],
-  cg2:        ['成功 2', '成功之路', '成功篇二', 64, 380, 27]
+  cg2:        ['成功 2', '成功之路', '成功篇二', 64, 380, 27],
+  sl1:        ['7–9 上', '词汇速记速练', '词汇速记', 62, 366, 27],
+  sl2:        ['7–9 下', '词汇速记速练', '词汇速记', 62, 366, 27]
 };
 /* Bộ màu bìa sách (chọn trong Cài đặt): [tên, màu trang từ vựng [nền, thẻ, đậm], {sách: [bìa, chữ, nền trang]}] */
 const PALS = {
-  sunset: ['Hoàng hôn', ["#FDEEF1", "#EAA9BA", "#541C2F"], {"thoidai2": ["#E5AA8A", "#4F2407", "#FBF0EA"], "hsk6a": ["#E9A4A5", "#511F23", "#FCEFEF"], "hsk6a-bt": ["#F2C8C8", "#511F23", "#FCEFEF"], "hsk6b": ["#E0A4C5", "#4B203A", "#FAEFF5"], "hsk6b-bt": ["#EDC8DB", "#4B203A", "#FAEFF5"], "dingshi": ["#CBAAE0", "#3E254D", "#F6F0F9"], "mn1": ["#B3B2EC", "#2E2B56", "#F1F1FC"], "mn2": ["#D0D0F3", "#2E2B56", "#F1F1FC"], "chengyu": ["#96BCED", "#143257", "#ECF3FC"], "huati": ["#8BC4D2", "#013843", "#E9F5F8"], "cc1": ["#76CAC6", "#003D3B", "#E8F6F5"], "cc2": ["#7DCBB7", "#003D30", "#E9F6F2"], "cg1": ["#8EC9A2", "#043C20", "#ECF5EE"], "cg2": ["#A3C590", "#203A0E", "#EEF5EB"]}],
-  sea: ['Biển', ["#E7F6F8", "#7CCDD6", "#003C42"], {"thoidai2": ["#8CC8B0", "#003C2B", "#EAF6F1"], "hsk6a": ["#84C8BF", "#003C36", "#E9F6F4"], "hsk6a-bt": ["#B6DED8", "#003C36", "#E9F6F4"], "hsk6b": ["#82C6D2", "#003A45", "#E8F5F8"], "hsk6b-bt": ["#B5DCE4", "#003A45", "#E8F5F8"], "dingshi": ["#8BC2DE", "#00374F", "#EAF4FA"], "mn1": ["#99BCE5", "#133354", "#ECF3FC"], "mn2": ["#C1D7F0", "#133354", "#ECF3FC"], "chengyu": ["#A9B7E7", "#252E55", "#EFF2FC"], "huati": ["#B9B1E3", "#332A52", "#F2F1FB"], "cc1": ["#C7ADDB", "#3C264C", "#F5F0FA"], "cc2": ["#D0AAD2", "#432445", "#F8EFF8"], "cg1": ["#D9A8C6", "#49223B", "#FAEFF5"], "cg2": ["#DFA7B9", "#4D2131", "#FBEFF2"]}],
-  tea: ['Vườn trà', ["#EFF5E9", "#B2C69B", "#293911"], {"thoidai2": ["#9DC5A4", "#173A20", "#ECF5EE"], "hsk6a": ["#ADC197", "#283712", "#F0F4EB"], "hsk6a-bt": ["#CDD9C0", "#283712", "#F0F4EB"], "hsk6b": ["#BCBD8E", "#353407", "#F3F3E9"], "hsk6b-bt": ["#D6D7BB", "#353407", "#F3F3E9"], "dingshi": ["#C7B88C", "#3D3003", "#F6F2E8"], "mn1": ["#CFB58C", "#432D04", "#F8F2E8"], "mn2": ["#E2D2BA", "#432D04", "#F8F2E8"], "chengyu": ["#D7B191", "#48290B", "#FAF1E9"], "huati": ["#DCAD99", "#4B2615", "#FBF0EB"], "cc1": ["#DEABA0", "#4C241D", "#FCEFED"], "cc2": ["#DEAAA9", "#4C2324", "#FCEFEE"], "cg1": ["#DDA9B1", "#4C232B", "#FCEFF1"], "cg2": ["#DAA9BB", "#4A2333", "#FBEFF3"]}],
-  mono: ['Một tông', ["#F4F0FC", "#C5B3EA", "#382A4F"], {"thoidai2": ["#B5A3DA", "#382752", "#F4F1FB"], "hsk6a": ["#C5B3EA", "#382752", "#F4F1FB"], "hsk6a-bt": ["#DCD1F3", "#382752", "#F4F1FB"], "hsk6b": ["#B5A3DA", "#382752", "#F4F1FB"], "hsk6b-bt": ["#D5CAED", "#382752", "#F4F1FB"], "dingshi": ["#C5B3EA", "#382752", "#F4F1FB"], "mn1": ["#B9A6DD", "#382752", "#F4F1FB"], "mn2": ["#DCD1F3", "#382752", "#F4F1FB"], "chengyu": ["#CCB9F1", "#382752", "#F4F1FB"], "huati": ["#BCA9E0", "#382752", "#F4F1FB"], "cc1": ["#C5B3EA", "#382752", "#F4F1FB"], "cc2": ["#D5CAED", "#382752", "#F4F1FB"], "cg1": ["#B9A6DD", "#382752", "#F4F1FB"], "cg2": ["#CCB9F1", "#382752", "#F4F1FB"]}],
+  sunset: ['Hoàng hôn', ["#FDEEF1", "#EAA9BA", "#541C2F"], {"thoidai2": ["#E5AA8A", "#4F2407", "#FBF0EA"], "hsk6a": ["#E9A4A5", "#511F23", "#FCEFEF"], "hsk6a-bt": ["#F2C8C8", "#511F23", "#FCEFEF"], "hsk6b": ["#E0A4C5", "#4B203A", "#FAEFF5"], "hsk6b-bt": ["#EDC8DB", "#4B203A", "#FAEFF5"], "dingshi": ["#CBAAE0", "#3E254D", "#F6F0F9"], "mn1": ["#B3B2EC", "#2E2B56", "#F1F1FC"], "mn2": ["#D0D0F3", "#2E2B56", "#F1F1FC"], "chengyu": ["#96BCED", "#143257", "#ECF3FC"], "huati": ["#8BC4D2", "#013843", "#E9F5F8"], "cc1": ["#76CAC6", "#003D3B", "#E8F6F5"], "cc2": ["#7DCBB7", "#003D30", "#E9F6F2"], "cg1": ["#8EC9A2", "#043C20", "#ECF5EE"], "cg2": ["#A3C590", "#203A0E", "#EEF5EB"], "sl1": ["#BCBE80", "#343400", "#F3F3E9"], "sl2": ["#D3BB82", "#412E00", "#F6F2E8"]}],
+  sea: ['Biển', ["#E7F6F8", "#7CCDD6", "#003C42"], {"thoidai2": ["#8CC8B0", "#003C2B", "#EAF6F1"], "hsk6a": ["#84C8BF", "#003C36", "#E9F6F4"], "hsk6a-bt": ["#B6DED8", "#003C36", "#E9F6F4"], "hsk6b": ["#82C6D2", "#003A45", "#E8F5F8"], "hsk6b-bt": ["#B5DCE4", "#003A45", "#E8F5F8"], "dingshi": ["#8BC2DE", "#00374F", "#EAF4FA"], "mn1": ["#99BCE5", "#133354", "#ECF3FC"], "mn2": ["#C1D7F0", "#133354", "#ECF3FC"], "chengyu": ["#A9B7E7", "#252E55", "#EFF2FC"], "huati": ["#B9B1E3", "#332A52", "#F2F1FB"], "cc1": ["#C7ADDB", "#3C264C", "#F5F0FA"], "cc2": ["#D0AAD2", "#432445", "#F8EFF8"], "cg1": ["#D9A8C6", "#49223B", "#FAEFF5"], "cg2": ["#DFA7B9", "#4D2131", "#FBEFF2"], "sl1": ["#E8A5A2", "#511F20", "#FCEFEE"], "sl2": ["#E7AB90", "#50230C", "#FBF0EB"]}],
+  tea: ['Vườn trà', ["#EFF5E9", "#B2C69B", "#293911"], {"thoidai2": ["#9DC5A4", "#173A20", "#ECF5EE"], "hsk6a": ["#ADC197", "#283712", "#F0F4EB"], "hsk6a-bt": ["#CDD9C0", "#283712", "#F0F4EB"], "hsk6b": ["#BCBD8E", "#353407", "#F3F3E9"], "hsk6b-bt": ["#D6D7BB", "#353407", "#F3F3E9"], "dingshi": ["#C7B88C", "#3D3003", "#F6F2E8"], "mn1": ["#CFB58C", "#432D04", "#F8F2E8"], "mn2": ["#E2D2BA", "#432D04", "#F8F2E8"], "chengyu": ["#D7B191", "#48290B", "#FAF1E9"], "huati": ["#DCAD99", "#4B2615", "#FBF0EB"], "cc1": ["#DEABA0", "#4C241D", "#FCEFED"], "cc2": ["#DEAAA9", "#4C2324", "#FCEFEE"], "cg1": ["#DDA9B1", "#4C232B", "#FCEFF1"], "cg2": ["#DAA9BB", "#4A2333", "#FBEFF3"], "sl1": ["#D6A9CB", "#482140", "#F9EFF6"], "sl2": ["#C8ADDA", "#3E254D", "#F6F0F9"]}],
+  mono: ['Một tông', ["#F4F0FC", "#C5B3EA", "#382A4F"], {"thoidai2": ["#B5A3DA", "#382752", "#F4F1FB"], "hsk6a": ["#C5B3EA", "#382752", "#F4F1FB"], "hsk6a-bt": ["#DCD1F3", "#382752", "#F4F1FB"], "hsk6b": ["#B5A3DA", "#382752", "#F4F1FB"], "hsk6b-bt": ["#D5CAED", "#382752", "#F4F1FB"], "dingshi": ["#C5B3EA", "#382752", "#F4F1FB"], "mn1": ["#B9A6DD", "#382752", "#F4F1FB"], "mn2": ["#DCD1F3", "#382752", "#F4F1FB"], "chengyu": ["#CCB9F1", "#382752", "#F4F1FB"], "huati": ["#BCA9E0", "#382752", "#F4F1FB"], "cc1": ["#C5B3EA", "#382752", "#F4F1FB"], "cc2": ["#D5CAED", "#382752", "#F4F1FB"], "cg1": ["#B9A6DD", "#382752", "#F4F1FB"], "cg2": ["#CCB9F1", "#382752", "#F4F1FB"], "sl1": ["#C2AFE8", "#382752", "#F4F1FB"], "sl2": ["#D2C0F5", "#382752", "#F4F1FB"]}],
 };
 const palOf = p => PALS[p || S.pal] || PALS.sunset;
 function shelfOf(b){
@@ -1257,7 +1261,7 @@ function toggleSave(){
   let nb = notebook(); const w = popWord; const e = LEX.get(w) || {};
   if (nb.some(n => n.w === w)) nb = nb.filter(n => n.w !== w);
   else { const v = vocabOf(w); nb.unshift({ w, py: e.pyG || e.py || (v && v.c.p) || (window.pinyinPro ? pinyinPro.pinyin(w) : ''), vi: e.vi || (v && v.c.v) || '', lv: e.lv || 0,
-    src: CUR ? `${CUR.book} · 第${CUR.no}课` : '', au: (CUR.hasAudio && e.au) ? `audio/${CUR.book}/${CUR.id}/${e.au}.mp3` : '', t: Date.now() }); }
+    src: CUR ? `${CUR.book} · 第${CUR.no}${KE(CUR.book)}` : '', au: (CUR.hasAudio && e.au) ? `audio/${CUR.book}/${CUR.id}/${e.au}.mp3` : '', t: Date.now() }); }
   LS.set('notebook', nb); showPop(w, popKey);
 }
 
@@ -1461,7 +1465,7 @@ function viewLibrary(anim){
   const open = b => { const [tp, , cv, , , , c, k] = shelfOf(b), l = nextLesson(b), v = l ? lessonProg(b.id + '/' + l.id) : 0, bp = bookProg(b), nd = b.lessons.filter(x => done[b.id + '/' + x.id] || lessonProg(b.id + '/' + x.id) >= 1).length;
     return `<article class="obook ${anim === true ? 'anim' : ''}" style="--c:${c};--k:${k}"><div class="ocover"><div class="r1"><span>${esc(tp)}</span><h2>${esc(cv)}</h2></div>
         <div><div class="cn">Xong ${nd}/${b.lessons.length} bài, đã học ${pct(bp)}</div><div class="br"><i style="width:${pct(bp)}"></i></div></div></div>
-      <div class="opage"><i class="ribbon" aria-hidden="true"></i>${l ? `<div class="un">${esc(l.unit || '')}${l.no ? (/^[A-Z]$/.test(l.unit) ? '　' + l.no : '　第' + l.no + '课') : ''}</div><h3>${esc(l.title)}</h3><div class="tx" id="oTx"></div>
+      <div class="opage"><i class="ribbon" aria-hidden="true"></i>${l ? `<div class="un">${esc(l.unit || '')}${l.no ? (/^[A-Z]$/.test(l.unit) ? '　' + l.no : '　第' + l.no + KE(book.id)) : ''}</div><h3>${esc(l.title)}</h3><div class="tx" id="oTx"></div>
         <button class="cta" onclick="go('#/${b.id}/${l.id}')">${v ? 'Học tiếp, đang ở ' + pct(v) : 'Bắt đầu học'}</button>` : '<p class="lead">Chưa nhập bài nào cho sách này.</p>'}</div></article>`; };
   const nl = nextLesson(book), units = [];
   for (const l of book.lessons) { let u = units[units.length - 1]; if (!u || u.n !== l.unit) units.push(u = { n: l.unit, L: [] }); u.L.push(l); }
@@ -1487,7 +1491,7 @@ async function viewLesson(bookId, lessonId){
   loadMarks(); loadVocab();
   buildLex(L);
   $('#layout').className = 'layout inlesson'; document.body.classList.add('in-lesson'); penBtnState();
-  $('#hdr').textContent = L.no ? `第${L.no}课 ${L.title}` : L.title;
+  $('#hdr').textContent = L.no ? `第${L.no}${KE(bookId)} ${L.title}` : L.title;
   rerender(true);
 }
 function rerender(first){
@@ -1521,6 +1525,7 @@ function rerender(first){
 addEventListener('scroll', () => { document.body.classList.toggle('scrolled', scrollY > 90); glossTick(); if (CUR) LS.set('pos_'+CUR.book+'/'+CUR.id, scrollY); }, { passive: true });
 
 /* ---------- Vẽ khối ---------- */
+const KE = id => /^sl/.test(id) ? '单元' : '课';   // cách gọi bài: 速记手册 chia theo 单元
 const LET = 'ABCDEFGHIJKLMNOPQRST', NUMC = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳';
 /* 题解 của sách (nếu có) */
 const expHtml = (b, K) => b.exp ? `<details class="key"><summary>题解</summary><div class="zh">${zh(b.exp, K + '.e')}</div></details>` : '';
@@ -1541,7 +1546,7 @@ function renderBlock(b, sid, i){
     case 'cmp': { const n = Math.max(...b.rows.map(r => r.length));   // bảng so sánh từ gần nghĩa: hàng "同" gộp ô
       return `<div class="tblwrap"><table class="btab cmp">${b.rows.map((r, j) => { const tag = j ? 'td' : 'th', one = j && /（同）$/.test(r[1] || '');
         return `<tr><th>${j ? esc(r[0]) : ''}</th>${one ? `<td colspan="${n - 1}" class="same">${zh(r[1].replace(/（同）$/, ''), K + '.' + j)}</td>` : r.slice(1).map((c, k) => `<${tag}>${zh(c || '—', K + '.' + j + '.' + k)}</${tag}>`).join('')}</tr>`; }).join('')}</table></div>`; }
-    case 'vlist': return `<div class="vlist">${b.items.map(([w, py, vi, lv], j) => `<div class="vrow"><span class="vw zh">${zh(w, K + '.' + j)}</span><span class="vp">${esc(py)}</span><span class="vm">${esc((vi || '').replace(' (Claude dịch)', ''))}${/\(Claude dịch\)/.test(vi || '') ? ' <i class="vcl">Claude dịch</i>' : ''}${lv ? ` <b class="vlv">HSK ${esc(lv)}</b>` : ''}</span></div>`).join('')}</div>`;
+    case 'vlist': return `<div class="vlist">${b.items.map(([w, py, vi, lv, ex], j) => `<div class="vrow"><span class="vw zh">${zh(w, K + '.' + j)}</span><span class="vp">${esc(py)}</span><span class="vm">${esc((vi || '').replace(' (Claude dịch)', ''))}${/\(Claude dịch\)/.test(vi || '') ? ' <i class="vcl">Claude dịch</i>' : ''}${lv ? ` <b class="vlv">HSK ${esc(lv)}</b>` : ''}</span>${ex ? `<span class="vx zh">${zh(ex, K + '.x' + j)}</span>` : ''}</div>`).join('')}</div>`;
     case 'audio': return `<div class="aud"><div class="aud-h"><b>${esc(b.label)}</b></div>
         <audio controls preload="none" src="${AU(b.src)}"></audio>
         <div class="rates">${[0.75, 0.9, 1, 1.25].map(r => `<button onclick="audRate(this, ${r})" class="${r === 1 ? 'on' : ''}">${r}×</button>`).join('')}</div>
@@ -1979,7 +1984,7 @@ async function viewAllNotes(){
     const G = LS.get(`notes_${b.id}/${l.id}`, {}); const old = LS.get(`marks_${b.id}/${l.id}`, {});
     const items = Object.entries(G); for (const [k, m] of Object.entries(old)) if (!m.g) items.push([k, { keys: [k], text: m.w, c: m.c, n: m.n, ink: [] }]);
     if (!items.length) continue; any = true;
-    h += `<div class="unit">${esc(b.short)} · 第${l.no}课 ${esc(l.title)}</div><div class="nbgrid">` + items.map(([g, x]) => { all[g] = x; return noteCard(g, x, `openMark('${b.id}','${l.id}','${g}')`, `delGroupIn('${b.id}','${l.id}','${g}')`); }).join('') + '</div>';
+    h += `<div class="unit">${esc(b.short)} · 第${l.no}${KE(b.id)} ${esc(l.title)}</div><div class="nbgrid">` + items.map(([g, x]) => { all[g] = x; return noteCard(g, x, `openMark('${b.id}','${l.id}','${g}')`, `delGroupIn('${b.id}','${l.id}','${g}')`); }).join('') + '</div>';
   }
   if (!any) h += '<p class="lead">Chưa có ghi chú nào.</p>';
   $('#main').innerHTML = h; applySettings(); fillThumbs($('#main'), all);
