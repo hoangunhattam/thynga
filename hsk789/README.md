@@ -31,3 +31,8 @@ Mọi file nghe nằm ở repo `thynga-audio` (`audio/<sách>/<bài>/…`). Sác
 - `dingshi` (顶石中文), `chengyu` (成语故事): giọng 晓晓 cho 课文/故事
 - `mn1` (đề 北语): file nghe gốc của sách, cắt theo cụm câu (`t1`–`t7` = nghe, `k92`–`k98` = dịch nói + khẩu ngữ)
 - `mn2` (đề 北大): sách không kèm file nghe, đọc bằng giọng 晓晓 · 云希 theo 听力材料
+
+## Giao diện "Giá sách"
+- Thêm sách mới: khai 1 dòng trong `SHELF` (index.html): chữ nhỏ trên gáy, tên trên gáy, tên trên bìa, rộng, cao, cỡ chữ, màu bìa, màu chữ, màu nền. Chưa khai vẫn hiện được với màu tạm.
+- Chữ tiêu đề dùng `fonts/title/` (Noto Serif SC, OFL), chỉ chứa chữ có trong tên sách/bài. Thêm sách thì chạy lại `make_title_font.py` (cách chạy ghi trong file).
+- Màu lưu ở `gt_skin`; mặc định `book` = theo từng cuốn.
