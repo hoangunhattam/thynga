@@ -427,7 +427,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--mustard)}
   <div class="panel">
     <h2>Cài đặt</h2>
     <div class="row"><div>Giao diện<p>Tự động: theo chế độ sáng/tối của máy</p></div><div class="seg" id="themeSeg"><button data-t="auto">Tự động</button><button data-t="light">Sáng</button><button data-t="dark">Tối</button></div></div>
-    <div class="row"><div>Tự đọc khi lật thẻ<p>Máy đọc từ tiếng Trung ngay khi lật</p></div><input type="checkbox" id="optAuto"></div>
+    <div class="row"><div>Tự đọc khi lật thẻ<p>Giọng 晓晓 đọc từ ngay khi lật</p></div><input type="checkbox" id="optAuto"></div>
     <div class="row"><div>Trộn thứ tự thẻ<p>Tắt: học theo thứ tự trong sách</p></div><input type="checkbox" id="optShuffle"></div>
     <div class="row"><div>Sao lưu · Đồng bộ · Màu<p>Dùng chung với phần đọc sách</p></div><button onclick="location.href='index.html#/settings'">Mở</button></div>
     <div class="hidden"><button id="exportBtn"></button><button id="importBtn"></button><input type="file" id="importFile"></div>
@@ -507,7 +507,7 @@ function nbCid(w){const u=window.VOCAB.find(u=>u.cards.some(c=>c.h===w));if(!u)r
 function nbManager(){
   const nb=nbLoad(),learn=nb.filter(n=>!n.known),known=nb.filter(n=>n.known);
   const row=n=>{const i=nb.indexOf(n),st=state(nbCid(n.w));return `<div class="nbr ${n.known?'known':''}"><i class="dot ${st}"></i>
-    <button class="nbw" onclick="speak('${esc(n.w)}')">${esc(n.w)}</button><span class="nbm"><i>${esc(n.py||'')}</i><span>${esc(n.vi||'')}</span></span>
+    <button class="nbw" onclick="speak('${esc(n.w)}','${esc(n.py||'').replace(/'/g,'’')}')">${esc(n.w)}</button><span class="nbm"><i>${esc(n.py||'')}</i><span>${esc(n.vi||'')}</span></span>
     <button class="nbb" onclick="nbSet(${i},${n.known?'false':'true'})" title="${n.known?'Học lại':'Đã nhớ'}">${n.known?'↺':'✓'}</button>
     <button class="nbb" onclick="nbDel(${i})" title="Xoá">✕</button></div>`};
   let h=`<div class="listhead" style="margin-top:22px"><h3>Danh sách từ</h3><span>Đang học ${learn.length} · Đã nhớ ${known.length}</span></div>
@@ -531,7 +531,7 @@ function nbCsv(){const rows=[['Chữ Hán','Pinyin','HSK','Nghĩa','Trạng thá
 const screens=['home','unitPage','study','quiz','bank','roundEnd'];
 let stack=['home'];
 function go(name){screens.forEach(s=>$(s).classList.toggle('hidden',s!==name));stack.push(name);window.scrollTo(0,0)}
-function back(){speechSynthesis&&speechSynthesis.cancel();round=null;stack.pop();const to=stack.pop()||'home';if(to==='home')renderHome();if(to==='unitPage')renderUnit();if(to==='bank')renderBank();go(to)}
+function back(){tvStop();round=null;stack.pop();const to=stack.pop()||'home';if(to==='home')renderHome();if(to==='unitPage')renderUnit();if(to==='bank')renderBank();go(to)}
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=back);
 
 /* Home: trái = bài đang chọn (từ sắp học + nút học/kiểm tra), phải = bản đồ các bài */
@@ -590,7 +590,7 @@ function renderUnit(){
   u.cards.forEach(c=>{const b=document.createElement('button');b.className='word';
     const nt=NT[cid(u,c)];
     b.innerHTML=`<i class="dot ${state(cid(u,c))}"></i><span class="h">${esc(c.h)}</span><span class="pv">${S[cid(u,c)]?`<b class="wst">${'★'.repeat(S[cid(u,c)].l)}</b> `:''}${esc(c.p)} · ${esc(shortMean(c.v))}</span>`+(nt?`<span class="nt">${esc(nt.split('\n')[0])}</span>`:'');
-    b.onclick=()=>speak(c.h);w.appendChild(b)});
+    b.onclick=()=>speak(c.h,c.p);w.appendChild(b)});
 }
 $('uStudy').onclick=()=>{round=null;const u=DATA[cur];let items=u.cards.map(c=>({u,c,id:cid(u,c)}));
   let pick=items.filter(x=>!P[x.id]||isDue(x.id));if(!pick.length)pick=items;beginStudy(pick,u.label)};
@@ -609,6 +609,7 @@ function examples(c){const zs=c.z.split('；').filter(Boolean),vs=c.x.split(/;\s
 function showCard(){
   if(idx>=Q.length)return finishStudy();
   const {c,u}=Q[idx];flipped=false;$('card').classList.remove('flipped');
+  tvPre(c);if(typeof Q!=='undefined'&&Q[idx+1])tvPre(Q[idx+1].c);
   $('cHan').innerHTML=mzg(c.h);$('cPy').textContent=c.p;$('cPos').textContent=c.t;$('cMean').textContent=c.v;$('cEn').textContent=c.e||'';
   $('cEn').classList.toggle('hidden',!c.e);$('cEx').innerHTML=c.z?examples(c):'';$('cEx').classList.toggle('hidden',!c.z);
   $('cSrc').textContent=`${bookOf(u).name} · ${u.vol} · ${u.label}`+(c.part?` · 第${c.part}部分`:'')+` · số ${c.n}`;
@@ -622,7 +623,7 @@ $('cNote').addEventListener('input',()=>{fitNote();const id=Q[idx]&&Q[idx].id;if
   if(v.trim())NT[id]=v;else delete NT[id];clearTimeout(noteT);$('noteState').textContent='…';
   noteT=setTimeout(()=>{save(NKEY,NT);$('noteState').textContent='Đã lưu'},400)});
 $('noteBox').addEventListener('click',e=>e.stopPropagation());
-function flip(){if(flipped)return;flipped=true;$('card').classList.add('flipped');setTimeout(fitNote,0);if(O.auto)speak(Q[idx].c.h)}
+function flip(){if(flipped)return;flipped=true;$('card').classList.add('flipped');setTimeout(fitNote,0);if(O.auto)speak(Q[idx].c.h,Q[idx].c.p)}
 function grade(ok){if(!Q[idx])return;if(!ok&&!flipped)return flip();const item=Q[idx],id=item.id,t=today();let s=P[id]||{b:0,due:t};
   if(ok){s.b=failed.has(id)?1:Math.min(s.b+1,INTERVALS.length-1);s.due=t+INTERVALS[s.b];idx++}
   else{failed.add(id);s.b=0;s.due=t;Q.splice(idx,1);Q.splice(Math.min(idx+4,Q.length),0,item);total++}
@@ -630,7 +631,7 @@ function grade(ok){if(!Q[idx])return;if(!ok&&!flipped)return flip();const item=Q
 function finishStudy(){if(round)return finishRound();$('cardArea').classList.add('hidden');$('doneArea').classList.remove('hidden');$('sCount').textContent='';$('sProg').style.width='100%';
   $('doneText').textContent=`Xong ${sTitle}. Các thẻ sẽ tự quay lại đúng ngày cần ôn.`;$('doneQuiz').classList.toggle('hidden',fromUnit===null)}
 $('card').onclick=flip;$('missBtn').onclick=()=>grade(false);$('hitBtn').onclick=()=>grade(true);
-$('sayBtn').onclick=e=>{e.stopPropagation();if(Q[idx])speak(Q[idx].c.h)};
+$('sayBtn').onclick=e=>{e.stopPropagation();if(Q[idx])speak(Q[idx].c.h,Q[idx].c.p)};
 $('doneQuiz').onclick=()=>{stack.pop();startQuiz(cur,20)};
 $('todayBtn').onclick=()=>{round=null;const pick=[],seen=new Set();DATA.forEach(u=>u.cards.forEach(c=>{const id=cid(u,c);if(isDue(id)&&!seen.has(id)){seen.add(id);pick.push({u,c,id})}}));if(pick.length)beginStudy(pick,'Ôn hôm nay')};
 
@@ -683,14 +684,14 @@ function renderBank(){
   const w=$('bankWords');w.classList.toggle('hidden',!bankListOpen||!all.length);
   if(bankListOpen)w.innerHTML=packs.map(p=>p.items.map(x=>wordRow(x,'Gói '+p.no)).join('')).join('');
 }
-function wordRow(x,extra){return `<div class="bword"><div class="w" data-say="${esc(x.c.h)}"><span class="h">${esc(x.c.h)}</span><span class="p">${esc(x.c.p)}</span><div class="v">${esc(shortMean(x.c.v))}${extra?' · '+esc(extra):''}</div></div><div class="stars">${starBtns(x.id)}</div></div>`}
+function wordRow(x,extra){return `<div class="bword"><div class="w" data-say="${esc(x.c.h)}" data-py="${esc(x.c.p)}"><span class="h">${esc(x.c.h)}</span><span class="p">${esc(x.c.p)}</span><div class="v">${esc(shortMean(x.c.v))}${extra?' · '+esc(extra):''}</div></div><div class="stars">${starBtns(x.id)}</div></div>`}
 function startRound(no){const p=packsList().find(x=>x.no===no);if(!p)return;PK.cur=no;save(PKEY,PK);
   beginStudy(p.items.map(x=>({u:x.u,c:x.c,id:x.id})),`Gói ${no} · vòng ${(PK.rounds[no]||0)+1}`);round={no}}
 $('bankGo').onclick=()=>{const c=curPack(packsList());if(c)startRound(c.no)};
 $('packList').onclick=e=>{const b=e.target.closest('.unit');if(b)startRound(+b.dataset.no)};
 $('bankListBtn').onclick=()=>{bankListOpen=!bankListOpen;renderBank()};
 function starListClick(e,after){const b=e.target.closest('.stbtn');if(b){setStar(b.dataset.id,+b.dataset.n);after();return}
-  const w=e.target.closest('[data-say]');if(w)speak(w.dataset.say)}
+  const w=e.target.closest('[data-say]');if(w)speak(w.dataset.say,w.dataset.py)}
 $('bankWords').onclick=e=>starListClick(e,renderBank);
 function finishRound(){const no=round.no;round=null;PK.rounds[no]=(PK.rounds[no]||0)+1;PK.last[no]=today();save(PKEY,PK);
   stack.pop();renderRoundEnd(no);go('roundEnd')}
@@ -765,11 +766,11 @@ function showQ(){
 function answer(btn,o){
   if(answered)return;answered=true;const q=QZ[qi],c=q.c,u=DATA[qUnit];
   [...$('qOpts').children].forEach((b,k)=>{b.disabled=true;if(q.opts[k].ok)b.classList.add('right')});
-  if(o.ok){score++;const id0=cid(u,c);if(!P[id0]){P[id0]={b:1,due:today()+1};save(KEY,P)}speak(c.h);setTimeout(()=>{if(answered&&QZ[qi]===q){qi++;showQ()}},700)}
+  if(o.ok){score++;const id0=cid(u,c);if(!P[id0]){P[id0]={b:1,due:today()+1};save(KEY,P)}speak(c.h,c.p);setTimeout(()=>{if(answered&&QZ[qi]===q){qi++;showQ()}},700)}
   else{btn.classList.add('wrong');wrong.push(c);
     const id=cid(u,c);P[id]={b:0,due:today()};save(KEY,P);
     $('qFeed').innerHTML=`<span class="fh">${esc(c.h)}</span>${esc(c.p)} · ${esc(shortMean(c.v))}`;
-    $('qFeed').classList.remove('hidden');$('qNext').classList.remove('hidden');speak(c.h)}
+    $('qFeed').classList.remove('hidden');$('qNext').classList.remove('hidden');speak(c.h,c.p)}
 }
 $('qNext').onclick=()=>{qi++;showQ()};
 function finishQuiz(){
@@ -791,8 +792,24 @@ $('quitQuiz').onclick=()=>{if($('qResult').classList.contains('hidden')&&qi>0&&!
 let zhVoice=null;
 function pickVoice(){const vs=speechSynthesis.getVoices();zhVoice=vs.find(v=>/zh[-_]CN/i.test(v.lang))||vs.find(v=>/^zh/i.test(v.lang))||null}
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
-function speak(text){if(!('speechSynthesis' in window)||!text)return;speechSynthesis.cancel();
+function speakDev(text){if(!('speechSynthesis' in window)||!text)return;speechSynthesis.cancel();
   const u=new SpeechSynthesisUtterance(text);u.lang='zh-CN';u.rate=.85;if(zhVoice)u.voice=zhVoice;speechSynthesis.speak(u)}
+/* Giọng 晓晓 thu sẵn: thynga-audio/audio/tv/<từ>.mp3; từ nhiều âm đọc: <từ>_1, <từ>_2 theo thứ tự pinyin dưới đây.
+   Từ không có file (từ ngoài bộ HSK6, HSK7-9) hoặc mất mạng: dùng giọng của máy. */
+const TV_HOST='https://hoangunhattam.github.io/thynga-audio/audio/tv/';
+const TV_MULTI={"大意": ["dàyì", "dàyi"], "担": ["dān", "dàn"], "地道": ["dìdào", "dìdao"], "缝": ["féng", "fèng"], "哄": ["hōng", "hǒng", "hòng"], "晃": ["huǎng", "huàng"], "率": ["lǜ", "shuài"], "闷": ["mēn", "mèn"], "拧": ["níng", "nǐng"], "卷": ["juàn", "juǎn"], "露": ["lòu", "lù"], "散": ["sàn", "sǎn"], "吐": ["tù", "tǔ"]};
+let TV_SET=null;
+const tvPy=p=>String(p||'').normalize('NFC').toLowerCase().replace(/[^a-zü\u00e0-\u01dc]/g,'');
+function tvUrl(h,p){if(!TV_SET)TV_SET=new Set(window.VOCAB.flatMap(u=>u.cards.map(c=>c.h)));if(!TV_SET.has(h))return'';
+  const m=TV_MULTI[h],k=m?'_'+(Math.max(0,m.indexOf(tvPy(p)))+1):'';return TV_HOST+encodeURIComponent(h+k)+'.mp3'}
+const tvA=new Audio();let tvTok=0;
+function speak(h,p){if(!h)return;const tok=++tvTok,src=tvUrl(h,p);tvA.pause();if('speechSynthesis' in window)speechSynthesis.cancel();
+  if(!src)return speakDev(h);let done=false;
+  const fb=e=>{if(done||tok!==tvTok||(e&&(e.name==='AbortError'||e.name==='NotAllowedError')))return;done=true;speakDev(h)};
+  tvA.onerror=()=>fb();if(tvA.src!==src)tvA.src=src;else try{tvA.currentTime=0}catch(e){}
+  const r=tvA.play();if(r&&r.catch)r.catch(fb)}
+function tvStop(){tvTok++;tvA.pause();if('speechSynthesis' in window)speechSynthesis.cancel()}
+const tvPre=c=>{const u=c&&tvUrl(c.h,c.p);if(u)fetch(u).catch(()=>{})};   /* tải trước để bấm là nghe ngay */
 
 /* Keyboard */
 document.addEventListener('keydown',e=>{
