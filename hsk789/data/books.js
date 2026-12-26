@@ -525,4 +525,29 @@ READER.books = [
       { id: "dy94", no: 94, unit: "第91–94单元", title: "宗旨—做证", file: "data/sl2/dy94.js" },
     ]
   },
+  {
+    id: "h63",
+    title: "中文水平考试 HSK3.0（六级）高分实战教程",
+    short: "HSK6 高分实战教程",
+    lessons: [
+      { id: "gt", no: 1, unit: "第一章", title: "HSK3.0考试及题型介绍", file: "data/h63/gt.js" },
+      { id: "t1", no: 2, unit: "第二章　试测", title: "听力（试测及详解）", file: "data/h63/t1.js" },
+      { id: "t2", no: 3, unit: "第二章　试测", title: "阅读（试测及详解）", file: "data/h63/t2.js" },
+      { id: "t3", no: 4, unit: "第二章　试测", title: "写作与口试（试测及详解）", file: "data/h63/t3.js" },
+      { id: "l1", no: 5, unit: "第三章　听力", title: "选出与所听内容一致的一项", file: "data/h63/l1.js" },
+      { id: "l2", no: 6, unit: "第三章　听力", title: "听短文，选择正确答案", file: "data/h63/l2.js" },
+      { id: "l3", no: 7, unit: "第三章　听力", title: "采访：听采访，选择正确答案", file: "data/h63/l3.js" },
+      { id: "r1", no: 8, unit: "第四章　阅读", title: "选词填空", file: "data/h63/r1.js" },
+      { id: "r2", no: 9, unit: "第四章　阅读", title: "选句填空", file: "data/h63/r2.js" },
+      { id: "r3", no: 10, unit: "第四章　阅读", title: "阅读理解", file: "data/h63/r3.js" },
+      { id: "w1", no: 11, unit: "第五章　写作", title: "应用文写作", file: "data/h63/w1.js" },
+      { id: "w2", no: 12, unit: "第五章　写作", title: "话题作文", file: "data/h63/w2.js" },
+      { id: "k1", no: 13, unit: "第六章　口语", title: "听后复述", file: "data/h63/k1.js" },
+      { id: "k2", no: 14, unit: "第六章　口语", title: "看图说话", file: "data/h63/k2.js" },
+      { id: "k3", no: 15, unit: "第六章　口语", title: "回答问题", file: "data/h63/k3.js" },
+      { id: "m1", no: 16, unit: "第七章　全真模拟", title: "听力（模拟及详解）", file: "data/h63/m1.js" },
+      { id: "m2", no: 17, unit: "第七章　全真模拟", title: "阅读（模拟及详解）", file: "data/h63/m2.js" },
+      { id: "m3", no: 18, unit: "第七章　全真模拟", title: "写作与口试（模拟及详解）", file: "data/h63/m3.js" },
+    ]
+  },
 ];
