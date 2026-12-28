@@ -33,6 +33,7 @@ Mọi file nghe nằm ở repo `thynga-audio` (`audio/<sách>/<bài>/…`). Sác
 - `tv`: giọng 晓晓 cho từng từ ở thẻ từ (tuvung.html), HSK6 + HSK7-9: `audio/tv/<từ>.mp3`, từ nhiều âm đọc thêm `_1`, `_2` theo TV_MULTI
 - `sl1`, `sl2` (词汇速记速练手册 7–9 上, 下): không có file nghe. Từ vựng lấy từ `data/vocab.js` (cùng bộ thẻ từ); sách không có đáp án nên đáp án do Claude làm
 - `h63` (中文水平考试HSK3.0六级 高分实战教程, 北大): không có file nghe trong web, nút "Nghe ở trang NXB" mở trang mã QR của sách; nguyên văn bài nghe để trong ô "听力材料". Đáp án theo sách; phần giải thích tiếng Anh của sách không đưa vào
+- `cysc` (汉语成语学习手册, 北大, 519 thành ngữ A–Z): không có file nghe; chỉ lấy tiếng Trung, dấu ～ trong 例句 đã thay bằng thành ngữ. Kiểu khối `cyl`
 - `mn1` (đề 北语): file nghe gốc của sách, cắt theo cụm câu (`t1`–`t7` = nghe, `k92`–`k98` = dịch nói + khẩu ngữ)
 - `mn2` (đề 北大): sách không kèm file nghe, đọc bằng giọng 晓晓 · 云希 theo 听力材料
 
