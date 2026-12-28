@@ -481,7 +481,7 @@ header .ib.on{background:var(--ink);color:#fff}
 [data-theme="dark"] header .ib.on{background:var(--cloth);color:var(--on)}
 header .ib svg,.mi2 .ic svg{width:20px;height:20px;display:block}
 #vocBtn{display:none;border:0;height:44px;border-radius:22px;padding:0 20px;background:var(--card);color:var(--text);font-size:15px;font-weight:600;gap:9px;align-items:center;flex:none} #vocBtn span{font-weight:400}
-body.home #vocBtn{display:flex}
+body.home #vocBtn{display:flex} body.toc-page #hdr{visibility:hidden}
 body.in-lesson header{background:var(--cloth);color:var(--ink)}
 [data-theme="dark"] body.in-lesson header{background:color-mix(in srgb,var(--cloth) 30%,#1D1433);color:var(--text)}
 body.in-lesson #setBtn{display:none}
@@ -493,52 +493,68 @@ body:not(.in-lesson) #topPg{display:none}
 @media (min-width:900px){ header{padding-left:40px;padding-right:40px} .wrap{padding-left:40px;padding-right:40px} }
 
 /* ---- Trang chủ: giá sách ---- */
-.shelf{display:flex;align-items:flex-end;gap:7px;padding-top:22px}
-.spine{flex:0 0 var(--w);height:var(--h);border:0;border-radius:5px 5px 2px 2px;background:var(--c);color:var(--k);padding:14px 0 12px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;position:relative;
+.shelf{display:flex;align-items:flex-end;gap:6px;padding-top:40px}
+.spine{flex:var(--w) 1 0;min-width:0;height:var(--h);border:0;border-radius:5px 5px 2px 2px;background:var(--c);color:var(--k);padding:14px 0 12px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;position:relative;
   box-shadow:inset 7px 0 0 rgba(255,255,255,.22),inset -5px 0 0 rgba(0,0,0,.08);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
 .spine:hover{transform:translateY(-14px)}
-.spine .tp{font-size:13px;font-weight:700;line-height:1.25;max-width:42px;text-align:center}
-.spine .sp{writing-mode:vertical-rl;font-family:var(--title);font-weight:900;font-size:var(--f);letter-spacing:4px;white-space:nowrap}
-.spine .pc{font-size:12px;font-weight:700} .spine .pc{min-height:1.3em}
-.spine .sp{flex:1;display:flex;align-items:center;justify-content:center;width:100%;margin:10px 0;border:solid color-mix(in srgb,var(--k) 38%,transparent);border-width:3px 0;border-style:double none}
-.obook{flex:1 1 520px;min-width:0;height:430px;display:flex;border-radius:8px 14px 14px 8px;background:var(--card);box-shadow:0 26px 40px -22px color-mix(in srgb,var(--k) 70%,transparent);position:relative}
-.obook.anim{animation:openbook .55s cubic-bezier(.2,.8,.2,1);transform-origin:left center}
-@keyframes openbook{from{transform:perspective(1600px) rotateY(-38deg);opacity:.4}}
-.ocover{flex:0 0 36%;background:var(--c);color:var(--k);border-radius:8px 0 0 8px;padding:24px 22px 20px 30px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:inset 12px 0 0 rgba(255,255,255,.2)}
-.ocover .r1{display:flex;justify-content:space-between;align-items:flex-start;font-size:16px;font-weight:700}
-.ocover h2{margin:0;writing-mode:vertical-rl;font-family:var(--title);font-weight:900;font-size:44px;line-height:1.2;letter-spacing:6px}
-.ocover .cn{font-size:15px;font-weight:600;line-height:1.4}
-.ocover .br{margin-top:10px;height:8px;border-radius:4px;background:rgba(255,255,255,.45)} .ocover .br i{display:block;height:8px;border-radius:4px;background:var(--k)}
-.opage{flex:1;min-width:0;padding:28px 30px 24px;display:flex;flex-direction:column;align-items:flex-start;box-shadow:inset 16px 0 18px -14px rgba(43,27,77,.28)}
-.opage .un{font-size:15px;font-weight:600;color:var(--muted);font-family:var(--zh);max-width:calc(100% - 44px)}
-.opage h3{margin:6px 44px 0 0;font-family:var(--zh);font-weight:700;font-size:28px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;flex:none}
-.opage .tx{margin:14px 0 0;width:100%;flex:1;min-height:0;overflow:hidden;font-family:var(--zh);font-size:20px;line-height:1.85} .opage .tx p{margin:0;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
-.ribbon{position:absolute;right:30px;top:-10px;width:26px;height:78px;background:var(--c);clip-path:polygon(0 0,100% 0,100% 100%,50% 83%,0 100%)}
-.cta{border:0;height:50px;padding:0 26px;border-radius:25px;background:var(--k);color:#fff;font-size:16px;font-weight:600;margin-top:16px;flex:none}
+.spine .tp{font-size:13px;font-weight:700;line-height:1.25;max-width:44px;text-align:center}
+.spine .sp{flex:1;display:flex;align-items:center;justify-content:center;width:100%;margin:10px 0;border:solid color-mix(in srgb,var(--k) 38%,transparent);border-width:3px 0;border-style:double none;writing-mode:vertical-rl;font-family:var(--title);font-weight:900;font-size:var(--f);letter-spacing:4px;white-space:nowrap}
+.spine .pc{font-size:12px;font-weight:700;min-height:1.3em}
+/* thẻ cuốn đang học */
+.obook{height:270px;flex:none;margin-top:18px;display:flex;border-radius:8px 16px 16px 8px;background:var(--card);box-shadow:0 26px 40px -24px color-mix(in srgb,var(--k) 70%,transparent)}
+.ocover{flex:0 0 270px;border:0;text-align:left;background:var(--c);color:var(--k);border-radius:8px 0 0 8px;padding:22px 22px 20px 32px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:inset 12px 0 0 rgba(255,255,255,.2)}
+.ocover .r1{display:flex;justify-content:space-between;align-items:flex-start;gap:6px;font-size:15px;font-weight:700}
+.ocover .cvn{writing-mode:vertical-rl;font-family:var(--title);font-weight:900;font-size:33px;line-height:1.15;letter-spacing:2px}
+.cn{font-size:15px;font-weight:600;line-height:1.4}
+.opage{flex:1;min-width:0;padding:24px 32px;display:flex;flex-direction:column;align-items:flex-start;box-shadow:inset 16px 0 18px -14px rgba(43,27,17,.25)}
+.opage .un{font-size:15px;font-weight:600;color:var(--muted);font-family:var(--vi),var(--zh)}
+.opage h3{margin:4px 0 0;font-family:var(--zh);font-weight:700;font-size:27px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;flex:none}
+.opage .tx{margin:8px 0 0;width:100%;flex:1;min-height:0;overflow:hidden;font-family:var(--zh);font-size:18px;line-height:1.75} .opage .tx p{margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.cta{border:0;min-height:48px;padding:6px 24px;border-radius:25px;background:var(--k,var(--ink));color:#fff;font-size:16px;font-weight:600;font-family:var(--vi),var(--zh);flex:none}
+.cta.alt{background:color-mix(in srgb,var(--c) 24%,var(--card));color:var(--k)} [data-theme="dark"] .cta.alt{color:var(--text)}
+/* nút lùi một bậc */
+#backBtn{display:none;flex:none;align-items:center;gap:8px;height:44px;padding:0 18px 0 12px;border:0;border-radius:22px;background:var(--ink);color:#fff;font-size:15px;font-weight:600} #backBtn svg{width:18px;height:18px}
+body.in-lesson #backBtn,body.toc-page #backBtn{display:flex} [data-theme="dark"] #backBtn{background:var(--cloth);color:var(--ink)}
+/* mục lục: cuốn sách mở */
+body.toc-page,html:has(body.toc-page),body.toc-page header{background:var(--cloth);color:var(--ink)}
+[data-theme="dark"] body.toc-page,html[data-theme="dark"]:has(body.toc-page),[data-theme="dark"] body.toc-page header{background:color-mix(in srgb,var(--cloth) 30%,#1D1433);color:var(--text)}
+.spread{display:flex;margin:8px 10px 30px 0;min-height:calc(100vh - 130px);border-radius:10px 18px 18px 10px;box-shadow:5px 5px 0 color-mix(in srgb,var(--cloth) 30%,var(--card)),10px 10px 0 color-mix(in srgb,var(--cloth) 82%,var(--ink));animation:openbook .5s cubic-bezier(.2,.8,.2,1);transform-origin:left center}
+@keyframes openbook{from{transform:perspective(1800px) rotateY(-32deg);opacity:.4}}
+@media (prefers-reduced-motion:reduce){.spread{animation:none}}
+.scover{flex:0 0 300px;background:var(--cloth);color:var(--ink);border-radius:10px 0 0 10px;padding:34px 28px 28px 40px;box-shadow:inset 14px 0 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.35);display:flex;flex-direction:column;justify-content:space-between;gap:28px}
+.scover .tp{font-size:16px;font-weight:700} .scover h2{margin:10px 0 0;writing-mode:vertical-rl;font-family:var(--title);font-weight:900;font-size:50px;line-height:1.2;letter-spacing:7px}
+.scover .br{margin:10px 0 18px;height:8px;border-radius:4px;background:rgba(255,255,255,.5)} .scover .br i{display:block;height:8px;border-radius:4px;background:var(--ink)}
+.scover .cta{width:100%;background:var(--ink)!important;color:#fff!important}
+.spage{flex:1;min-width:0;background:var(--card);color:var(--text);border-radius:0 18px 18px 0;padding:34px 36px 40px 44px;box-shadow:inset 18px 0 20px -16px rgba(43,27,17,.3)}
+.spage h1{margin:0;font-family:var(--title);font-weight:900;font-size:38px;line-height:1.2} .spage .bt{margin-top:4px;font-size:15px;font-family:var(--vi),var(--zh)}
+.toc{margin-top:22px;columns:250px;column-gap:34px} .tu{break-inside:avoid;margin-bottom:24px} .tu.long{break-inside:auto} .tu.long .tl{break-inside:avoid}
+.tl:hover{background:color-mix(in srgb,var(--cloth) 14%,var(--card))}
 [data-theme="dark"] .cta{background:var(--c);color:var(--k)}
 .plank{height:16px;margin:0 -28px;background:var(--ink);transition:background .4s} .plank::after{content:"";display:block;height:10px;transform:translateY(16px);background:color-mix(in srgb,var(--ink) 13%,transparent)}
 [data-theme="dark"] .plank{background:#4A3A70}
-.toch{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin:46px 0 18px} .toch h2{margin:0;font-family:var(--title);font-weight:900;font-size:30px} .toch span{font-size:16px;font-family:var(--vi),var(--zh)}
-.toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px 26px}
-.toc.cols{display:block;columns:230px;column-gap:26px} .toc.cols .tu{break-inside:avoid;margin-bottom:24px}
-.toc.one .ti{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:0 26px}
 .tu h3{margin:0 0 6px;padding:0 10px 8px;border-bottom:3px solid var(--cloth);font-family:var(--zh);font-size:18px;font-weight:700;line-height:1.35}
 .tl{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:4px 10px;border:0;border-radius:10px;background:none;text-align:left;transition:background .15s}
-.tl:hover{background:color-mix(in srgb,var(--card) 80%,transparent)} .tl[disabled]{opacity:.45}
 .tl .n{flex:0 0 26px;font-size:14px;font-weight:700;color:var(--muted)} .tl .t{flex:1;font-family:var(--zh);font-size:18px;line-height:1.3} .tl .p{font-size:14px;font-weight:700}
 .tl.cur .t{font-weight:700}
+.tl:hover{background:color-mix(in srgb,var(--cloth) 16%,var(--card))} .tl.cur{background:color-mix(in srgb,var(--cloth) 28%,var(--card))} .tl[disabled]{opacity:.45}
+/* cuối bài: bài trước, bài sau */
+.pn2{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0} .pn2 button{flex:1 1 240px;min-height:62px;border:0;border-radius:16px;padding:8px 20px;text-align:left;background:color-mix(in srgb,var(--cloth) 24%,var(--card));color:var(--text)}
+.pn2 .nx{background:var(--ink);color:#fff;text-align:right} [data-theme="dark"] .pn2 .nx{background:var(--cloth);color:var(--ink)} .pn2 small{display:block;font-size:13px;font-weight:600} .pn2 span{font-size:18px;font-weight:700}
 @media (min-width:900px){ .plank{margin:0 -40px} }
-@media (min-width:1201px) and (max-width:1600px){ .shelf{gap:5px} .spine{flex-basis:calc(var(--w) * .74)} .spine .sp{font-size:calc(var(--f) * .9)} .spine .tp{font-size:12px} }   /* 16 cuốn: gáy mỏng lại để cuốn đang mở đủ rộng */
-@media (max-width:1200px){   /* iPad, điện thoại: sách đang mở nằm trên, gáy sách xếp một hàng bên dưới */
-  .shelf{flex-wrap:wrap} .obook{order:-1;flex:1 1 100%;margin-bottom:26px}
-  .spine{flex:1 1 calc((100% - var(--n) * 7px) / var(--n) - 1px);min-width:0}
+@media (max-width:1100px){ .spine{height:calc(var(--h) * .84)} .spine .sp{font-size:calc(var(--f) * .88);letter-spacing:2px} }
+@media (max-width:900px){
+  .spread{flex-direction:column;border-radius:14px} .scover{flex:none;flex-direction:row;align-items:center;gap:24px;border-radius:14px 14px 0 0;padding:26px 28px 26px 40px} .scover>div{flex:1;min-width:0} .scover h2{writing-mode:horizontal-tb;font-size:34px;letter-spacing:2px} .spage{flex:1 0 auto;border-radius:0 0 14px 14px}
+  .shelf{flex-wrap:wrap;row-gap:24px} .spine{flex:1 1 calc((100% - 48px) / 9 - 1px)}
 }
-@media (min-width:1001px) and (max-width:1200px){ .obook{height:300px} .ocover{padding-top:20px;padding-bottom:18px} .ocover h2{font-size:34px;letter-spacing:6px} .spine{height:calc(var(--h) * .84)} .spine .sp{font-size:calc(var(--f) * .88);letter-spacing:2px} }   /* iPad ngang: cả giá sách nằm gọn trong màn hình */
 @media (max-width:640px){
-  .plank{margin:0 -16px} .shelf{gap:4px;padding-top:8px} .shelf{row-gap:22px} .obook{margin-bottom:4px} .spine{flex-basis:calc((100% - 36px) / 9 - 1px);height:calc(var(--h) * .56);padding:8px 0 7px;box-shadow:inset 3px 0 0 rgba(255,255,255,.22),inset -2px 0 0 rgba(0,0,0,.08)}
-  .spine .tp{font-size:11px;max-width:38px} .spine .sp{font-size:clamp(14px,calc(var(--f) * .62),20px);letter-spacing:1px} .spine .pc{font-size:9.5px}
-  .obook{height:auto;min-height:300px} .ocover{flex-basis:31%;padding:16px 10px 14px 18px} .ocover .r1{flex-direction:column;gap:10px;font-size:14px} .ocover h2{font-size:30px;letter-spacing:3px} .ocover .cn{font-size:13px}
-  .opage{padding:20px 16px 18px 18px} .opage h3{font-size:21px;margin-right:30px} .opage .tx{font-size:17px;line-height:1.7} .opage .tx p{-webkit-line-clamp:4} .ribbon{right:14px;width:20px;height:56px} .cta{height:46px;padding:0 18px;font-size:15px}
+  .plank{margin:0 -16px} .shelf{gap:4px;row-gap:22px;padding-top:32px}
+  .spine{flex-basis:calc((100% - 36px) / 9 - 1px);height:calc(var(--h) * .54);padding:8px 0 7px;box-shadow:inset 3px 0 0 rgba(255,255,255,.22),inset -2px 0 0 rgba(0,0,0,.08)}
+  .spine .tp{font-size:10.5px;max-width:36px} .spine .sp{font-size:clamp(14px,calc(var(--f) * .62),20px);letter-spacing:1px} .spine .pc{font-size:9.5px}
+  .obook{height:auto;min-height:236px;margin-top:8px} .ocover{flex-basis:92px;padding:16px 8px 14px 18px} .ocover .r1{flex-direction:column;font-size:14px} .ocover .cvn{font-size:27px;letter-spacing:2px} .ocover .cn{font-size:13px}
+  .opage{padding:18px 16px} .opage h3{font-size:21px} .opage .tx{font-size:17px} .cta{padding:6px 18px;font-size:15px}
+  .scover{flex-direction:column;align-items:stretch;gap:14px;padding:20px 20px 18px 28px} .scover .br{margin-bottom:14px} .spage{padding:20px 14px 24px} .spread{margin-right:8px}
+  body.in-lesson #hdr{display:none} body.in-lesson header .ib{min-width:37px;width:37px;height:37px} body.in-lesson #backBtn{margin-right:auto;padding:0 12px 0 8px;height:40px;gap:4px;font-size:14px}
 }
 
 /* ---- Bài học: trang sách giấy ---- */
@@ -568,7 +584,6 @@ body:not(.in-lesson) #topPg{display:none}
   .stab.sm{font-size:15px}
   .stab.on{width:84px;background:var(--card);color:var(--ink)}
   [data-theme="dark"] .stab{background:color-mix(in srgb,var(--cloth) 45%,#1D1433);color:#fff} [data-theme="dark"] .stab.on{background:var(--card);color:var(--text)}
-  .sback{align-self:center;width:48px;height:48px;border:0;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;margin:0 0 14px;flex:none} .sback svg{width:20px;height:20px}
   #sideProg{align-self:center;font-size:14px;font-weight:700;color:var(--ink);margin-top:6px} [data-theme="dark"] #sideProg{color:var(--text)} #sideProg .pg{display:none} #sideProg .pgrow{margin:0;color:inherit}
   #bar{left:calc(50% + 34px)}
 }
@@ -621,6 +636,7 @@ body.home .wrap{padding-bottom:max(14px,env(safe-area-inset-bottom))} body.home 
 <body>
 <header>
   <button class="ib" id="menuBtn" aria-label="Mở menu"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h14M3 13h9"/></svg></button>
+  <button id="backBtn"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 6 10l6 6"/></svg><span></span></button>
   <h1 id="hdr">Ôn Thi HSK7-9</h1>
   <button id="vocBtn" onclick="location.href='tuvung.html'">Từ vựng <span id="vocDue"></span></button>
   <button class="ib lesson-only" id="penBtn" aria-label="Kiểu bút" onclick="penMenu()" title="Kiểu đánh dấu"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 1-4L14 3l3 3L7 16Z"/></svg></button>
@@ -711,11 +727,11 @@ const LS = {
   set(k, v){ try{ localStorage.setItem('gt_'+k, JSON.stringify(v)); if (!/^(pos_|_sync)/.test(k)) { localStorage.setItem('gt__updated', Date.now()); if (window.schedulePush) schedulePush(); } }catch(e){} }
 };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SCR = {};   // mỗi tệp chỉ tải một lần; ai gọi lúc đang tải thì chờ chung
 function loadScript(src){
-  return new Promise((ok, fail) => {
-    if (document.querySelector(`script[data-src="${src}"]`)) return ok();
+  return SCR[src] = SCR[src] || new Promise((ok, fail) => {
     const s = document.createElement('script'); s.src = src; s.dataset.src = src;
-    s.onload = ok; s.onerror = () => fail(new Error('Không tải được '+src));
+    s.onload = ok; s.onerror = () => { delete SCR[src]; s.remove(); fail(new Error('Không tải được '+src)); };
     document.body.appendChild(s);
   });
 }
@@ -1466,37 +1482,56 @@ function excerpt(L){
     if ((b.t === 'p' || b.t === 'p0') && b.text && b.text.length > 45 && !/＿/.test(b.text)) return plain(b.text).slice(0, 170);
   return '';
 }
-function viewLibrary(anim){
-  document.body.classList.add('home'); document.body.classList.remove('has-gloss');
+/* Ba bậc: Giá sách (#/) → Mục lục (#/sách) → Bài học (#/sách/bài). Nút lùi luôn về bậc ngay trên. */
+function setBack(label, h){ const b = $('#backBtn'); b.querySelector('span').textContent = label; b.onclick = () => go(h); }
+const bookDone = b => { const d = LS.get('done', {}); return b.lessons.filter(x => d[b.id + '/' + x.id] || lessonProg(b.id + '/' + x.id) >= 1).length; };
+const lessonLabel = (b, l) => l.no ? (/^[A-Z]$/.test(l.unit) && b.id === 'chengyu' ? l.unit + '　' + l.no : '第' + l.no + KE(b.id)) : '';
+function clearPage(){
+  document.body.classList.remove('has-gloss');
   CUR = null; $('#layout').className = 'layout'; $('#side').innerHTML = ''; $('#notesSide').innerHTML = ''; renderDrawer();
-  $('#bar').hidden = true; $('#hdr').textContent = 'Ôn Thi HSK7-9'; $('#topPg i').style.width = 0;
-  const book = READER.books.find(b => b.id === LS.get('book', '')) || READER.books[0], done = LS.get('done', {});
+  $('#bar').hidden = true; $('#topPg i').style.width = 0;
+}
+function viewLibrary(){
+  document.body.classList.add('home'); clearPage(); $('#hdr').textContent = 'Ôn Thi HSK7-9';
+  const book = READER.books.find(b => b.id === LS.get('book', '')) || READER.books[0];
   bookColors();
   if (window.VOCAB) syncKnown();
   const due = dueCount(); $('#vocDue').textContent = `${due} thẻ cần ôn`;
   const spine = b => { const [tp, sp, , w, H, f, c, k] = shelfOf(b);
-    return `<button class="spine" data-b="${b.id}" style="--w:${w}px;--h:${H}px;--f:${f}px;--c:${c};--k:${k}" aria-label="${esc(b.title)}" title="${esc(b.title)}"><span class="tp">${esc(tp)}</span><span class="sp">${esc(sp)}</span><span class="pc">${bookProg(b) > 0 ? pct(bookProg(b)) : ''}</span></button>`; };
-  const open = b => { const [tp, , cv, , , , c, k] = shelfOf(b), l = nextLesson(b), v = l ? lessonProg(b.id + '/' + l.id) : 0, bp = bookProg(b), nd = b.lessons.filter(x => done[b.id + '/' + x.id] || lessonProg(b.id + '/' + x.id) >= 1).length;
-    return `<article class="obook ${anim === true ? 'anim' : ''}" style="--c:${c};--k:${k}"><div class="ocover"><div class="r1"><span>${esc(tp)}</span><h2>${esc(cv)}</h2></div>
-        <div><div class="cn">Xong ${nd}/${b.lessons.length} bài, đã học ${pct(bp)}</div><div class="br"><i style="width:${pct(bp)}"></i></div></div></div>
-      <div class="opage"><i class="ribbon" aria-hidden="true"></i>${l ? `<div class="un">${esc(l.unit || '')}${l.no ? (/^[A-Z]$/.test(l.unit) ? '　' + l.no : '　第' + l.no + KE(book.id)) : ''}</div><h3>${esc(l.title)}</h3><div class="tx" id="oTx"></div>
-        <button class="cta" onclick="go('#/${b.id}/${l.id}')">${v ? 'Học tiếp, đang ở ' + pct(v) : 'Bắt đầu học'}</button>` : '<p class="lead">Chưa nhập bài nào cho sách này.</p>'}</div></article>`; };
-  const nl = nextLesson(book), units = [];
+    return `<button class="spine" data-b="${b.id}" style="--w:${w};--h:${H}px;--f:${f}px;--c:${c};--k:${k}" aria-label="Mở mục lục ${esc(b.title)}" title="${esc(b.title)}"><span class="tp">${esc(tp)}</span><span class="sp">${esc(sp)}</span><span class="pc">${bookProg(b) > 0 ? pct(bookProg(b)) : ''}</span></button>`; };
+  const [tp, , cv, , , , c, k] = shelfOf(book), l = nextLesson(book), v = l ? lessonProg(book.id + '/' + l.id) : 0, lab = l ? lessonLabel(book, l) : '';
+  $('#main').innerHTML = `<article class="obook" style="--c:${c};--k:${k}"><button class="ocover" onclick="go('#/${book.id}')" aria-label="Mở mục lục cuốn đang học"><span class="r1"><span>${esc(tp)}</span><span class="cvn">${esc(cv)}</span></span><span class="cn">Xong ${bookDone(book)}/${book.lessons.length}</span></button>
+      <div class="opage">${l ? `<div class="un">Đang học${lab ? ': ' + esc(lab) : ''}</div><h3>${esc(l.title)}</h3><div class="tx" id="oTx"></div>
+        <div class="acts"><button class="cta" onclick="go('#/${book.id}/${l.id}')">${v ? 'Học tiếp, đang ở ' + pct(v) : bookDone(book) ? 'Học tiếp' : 'Bắt đầu học'}</button><button class="cta alt" onclick="go('#/${book.id}')">Mục lục</button></div>` : '<p class="lead">Chưa nhập bài nào cho sách này.</p>'}</div></article>
+    <div class="shelf">${READER.books.map(spine).join('')}</div><div class="plank" aria-hidden="true"></div>${SIG}`;
+  $$('.spine').forEach(x => x.onclick = () => go('#/' + x.dataset.b));
+  if (l) loadScript(l.file).then(() => { const X = READER.lessons[book.id + '/' + l.id], el = $('#oTx'); if (el && X && document.body.classList.contains('home')) el.innerHTML = `<p>${esc(excerpt(X))}</p>`; }).catch(() => {});
+}
+
+/* ================= MỤC LỤC MỘT CUỐN ================= */
+let FROM_LESSON = '';   // bài vừa rời đi: mục lục cuộn tới đúng chỗ đó
+function viewToc(id){
+  const book = READER.books.find(b => b.id === id), done = LS.get('done', {}), nl = nextLesson(book), from = FROM_LESSON; FROM_LESSON = '';
+  LS.set('book', id); document.body.classList.add('toc-page'); clearPage(); bookColors();
+  $('#hdr').textContent = ''; setBack('Giá sách', '#/');
+  const [tp, sp] = shelfOf(book), bp = bookProg(book), units = [];
   for (const l of book.lessons) { let u = units[units.length - 1]; if (!u || u.n !== l.unit) units.push(u = { n: l.unit, L: [] }); u.L.push(l); }
-  const row = l => { const k = book.id + '/' + l.id, v = lessonProg(k);
-    return `<button class="tl ${nl && l.id === nl.id ? 'cur' : ''}" ${l.file ? '' : 'disabled'} onclick="go('#/${k}')"><span class="n">${l.no || l.mk || (/复习/.test(l.title) ? '复' : '练')}</span><span class="t">${esc(l.title)}</span><span class="p">${done[k] || v >= 1 ? '<span class="done">✓</span>' : v ? pct(v) : ''}</span></button>`; };
-  $('#main').innerHTML = `<div class="shelf" style="--n:${READER.books.length - 1}">${READER.books.map(b => b.id === book.id ? open(b) : spine(b)).join('')}</div><div class="plank" aria-hidden="true"></div>
-    <div class="toch"><h2>目录</h2><span>${esc(book.title)}</span></div>
-    <div class="toc ${units.length === 1 ? 'one' : units.length > 8 ? 'cols' : ''}">${units.map(u => `<div class="tu"><h3>${esc(u.n || '')}</h3><div class="ti">${u.L.map(row).join('')}</div></div>`).join('')}</div>${SIG}`;
-  $$('.spine').forEach(x => x.onclick = () => { LS.set('book', x.dataset.b); const y = scrollY; viewLibrary(true); scrollTo(0, y); });
-  if (nl) loadScript(nl.file).then(() => { const L = READER.lessons[book.id + '/' + nl.id], el = $('#oTx'); if (el && L && LS.get('book', book.id) === book.id) el.innerHTML = `<p>${esc(excerpt(L))}</p>`; }).catch(() => {});
+  const row = l => { const k = id + '/' + l.id, v = lessonProg(k), on = nl && l.id === nl.id;
+    return `<button class="tl ${on ? 'cur' : ''}" ${l.file ? '' : 'disabled'} ${on ? 'aria-current="true"' : ''} data-l="${l.id}" onclick="go('#/${k}')"><span class="n">${l.no || l.mk || (/复习/.test(l.title) ? '复' : '练')}</span><span class="t">${esc(l.title)}</span><span class="p">${done[k] || v >= 1 ? '<span class="done">✓</span>' : v ? pct(v) : ''}</span></button>`; };
+  $('#main').innerHTML = `<div class="spread"><aside class="scover"><div class="a"><div class="tp">${esc(tp)}</div><h2>${esc(sp)}</h2></div>
+      <div class="b"><div class="cn">Xong ${bookDone(book)}/${book.lessons.length} bài</div><div class="br"><i style="width:${pct(bp)}"></i></div>
+      ${nl ? `<button class="cta" onclick="go('#/${id}/${nl.id}')">${lessonProg(id + '/' + nl.id) || bookDone(book) ? 'Học tiếp' : 'Bắt đầu'} ${esc(lessonLabel(book, nl))}</button>` : ''}</div></aside>
+    <div class="spage"><h1>目录</h1><div class="bt">${esc(book.title)}</div>
+      <div class="toc ${units.length === 1 ? 'one' : ''}">${units.map(u => `<div class="tu ${u.L.length > 12 ? 'long' : ''}">${u.n ? `<h3>${esc(u.n)}</h3>` : ''}<div class="ti">${u.L.map(row).join('')}</div></div>`).join('')}</div></div></div>`;
+  const t = $(`.tl[data-l="${from || (nl && nl.id) || ''}"]`); scrollTo(0, 0);
+  if (t) { const y = t.getBoundingClientRect().top; if (y > innerHeight - 80) scrollTo(0, y - innerHeight * .4); }
 }
 
 /* ================= BÀI HỌC ================= */
 async function viewLesson(bookId, lessonId){
   const book = READER.books.find(b => b.id === bookId);
   const meta = book && book.lessons.find(l => l.id === lessonId);
-  if (!meta || !meta.file) return viewLibrary();
+  if (!meta || !meta.file) return book ? go('#/' + bookId) : viewLibrary();
   $('#main').innerHTML = '<p class="lead">Đang tải…</p>';
   try { await loadScript(meta.file); if (meta.audio) await loadScript(AU(`audio/${bookId}/${lessonId}/dur.js`)).catch(() => {}); } catch(e) { $('#main').innerHTML = `<p class="lead">${esc(e.message)}</p>`; return; }
   if (!location.hash.includes(`/${bookId}/${lessonId}`)) return;   // đã bấm sang trang khác trong lúc chờ tải
@@ -1505,23 +1540,29 @@ async function viewLesson(bookId, lessonId){
   loadMarks(); loadVocab();
   buildLex(L);
   $('#layout').className = 'layout inlesson'; document.body.classList.add('in-lesson'); penBtnState();
+  setBack('Mục lục', '#/' + bookId); FROM_LESSON = lessonId;
   $('#hdr').textContent = L.no ? `第${L.no}${KE(bookId)} ${L.title}` : L.title;
   rerender(true);
+}
+/* cuối bài: bài trước, bài sau trong cùng cuốn */
+function pnHtml(L){
+  const ls = READER.books.find(b => b.id === L.book).lessons.filter(l => l.file), i = ls.findIndex(l => l.id === L.id), a = ls[i - 1], b = ls[i + 1];
+  const c = (l, t, k) => l ? `<button class="${k}" onclick="go('#/${L.book}/${l.id}')"><small>${t}</small><span class="zh">${esc(l.title)}</span></button>` : '';
+  return `<nav class="pn2" aria-label="Chuyển bài">${c(a, 'Bài trước', 'pv')}${c(b, 'Bài sau', 'nx')}</nav>`;
 }
 function rerender(first){
   if (!CUR) { applySettings(); return; }
   const L = CUR, dkey = L.book+'/'+L.id, done = LS.get('done', {});
   const navs = L.sections.map(s => [s.id, s.nav]); if (L.idioms && L.idioms.length) navs.push(['s-idioms', '熟语']);
   // Thanh bên (máy tính bảng)
-  $('#side').innerHTML = `<button class="sback" onclick="location.hash='#/'" aria-label="Về giá sách" title="Về giá sách"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 6 10l6 6"/></svg></button>
-    ${navs.map(([id, n]) => `<button class="stab ${n.length > 3 ? 'sm' : ''}" data-t="${id}">${esc(n)}</button>`).join('')}<div id="sideProg"></div>`;
+  $('#side').innerHTML = `${navs.map(([id, n]) => `<button class="stab ${n.length > 3 ? 'sm' : ''}" data-t="${id}">${esc(n)}</button>`).join('')}<div id="sideProg"></div>`;
   let h = `<div class="chips">${navs.map(([id, n]) => `<button class="chip" data-t="${id}">${esc(n)}</button>`).join('')}</div><div class="r">`;
   if (L.exam) h += `<label class="flow"><input type="checkbox" ${LS.get('examflow', false) ? 'checked' : ''} onchange="LS.set('examflow', this.checked)"> Nghe liền mạch như thi thật (hết cụm này tự sang cụm sau)</label>`;
   for (const s of L.sections) h += `<section class="sec" id="${s.id}">${s.blocks.map((b, i) => renderBlock(b, s.id, i)).join('')}</section>`;
   if (L.idioms && L.idioms.length) h += renderIdioms(L);
   h += `<div style="text-align:center;margin:30px 0">
       <button class="btn ${done[dkey]?'gh':''}" id="doneBtn">${done[dkey]?'✓ Đã học xong bài này':'Đánh dấu đã học xong'}</button>
-      <button class="btn gh" onclick="location.hash='#/'">← Về giá sách</button></div>
+      <button class="btn gh" onclick="go('#/${L.book}')">目录 Mục lục</button></div>${pnHtml(L)}
       <p class="note" style="text-align:center">Trang sách: ${esc(L.pages)} · ${esc(L.answerNote||'')}</p></div>`;
   const y = scrollY;
   $('#main').innerHTML = h;
@@ -2017,7 +2058,7 @@ let PENDING_JUMP = null;
 
 /* ================= ĐIỀU HƯỚNG ================= */
 async function route(){
-  hidePop(); stopAll(); if (NOTE) closeNote(); document.body.classList.remove('home', 'scrolled', 'has-gloss', 'focus', 'in-lesson', 'has-sheet', 'ap-open'); $('#ansPanel').classList.remove('show'); $('#penMenu').classList.remove('show');
+  hidePop(); stopAll(); if (NOTE) closeNote(); document.body.classList.remove('home', 'toc-page', 'scrolled', 'has-gloss', 'focus', 'in-lesson', 'has-sheet', 'ap-open'); $('#ansPanel').classList.remove('show'); $('#penMenu').classList.remove('show');
   const p = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   if (p.length !== 2) CUR = null;
   applySettings();
@@ -2025,8 +2066,9 @@ async function route(){
   else if (p[0] === 'notes') viewAllNotes();
   else if (p[0] === 'settings') viewSettings();
   else if (p.length === 2) { await viewLesson(p[0], p[1]); if (PENDING_JUMP) { const g = PENDING_JUMP; PENDING_JUMP = null; setTimeout(() => { const G = GROUPS[g]; if (G) { jumpTo(G.keys[0]); setTimeout(() => openNote(g), 500); } }, 200); } }
+  else if (p.length === 1 && READER.books.some(b => b.id === p[0])) viewToc(p[0]);
   else viewLibrary();
-  if (p.length !== 2) scrollTo(0, 0);
+  if (p.length !== 2 && !document.body.classList.contains('toc-page')) scrollTo(0, 0);
   const nv = p[0] === 'notebook' ? 'notebook' : p[0] === 'settings' ? 'settings' : p[0] === 'notes' ? 'notes' : p.length ? '' : 'home';
   $$('#drawer .mi2').forEach(a => a.classList.toggle('on', a.dataset.n === nv));
 }
