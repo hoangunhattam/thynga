@@ -455,7 +455,14 @@ body.has-sheet #apBtn{display:block}
 .cwrap{position:relative;min-width:0}.cwrap>button:first-child{width:100%;height:100%}.cwrap .cb{padding-right:26px}
 .cx{position:absolute;top:4px;right:4px;width:34px;height:34px;border:0;background:none;color:var(--muted);font-size:13px;border-radius:50%}
 .syncst{font-size:13px;margin-top:6px}
-.gap{width:7.5em;max-width:100%;border:0;border-bottom:2px solid var(--line);background:transparent;color:inherit;font:inherit;text-align:center;padding:0 4px;border-radius:0;margin:0 2px} .gap:focus{outline:0;border-color:var(--pri,#8a6fd0)} .graded .gap{opacity:1}
+.wl{display:block;width:100%;min-height:0;height:2.3em;padding:.25em .3em;border:0;border-bottom:2px solid var(--line);border-radius:0;background:transparent;font-family:var(--zh);font-size:max(17px,.92em);line-height:1.7;resize:none;overflow:hidden;text-indent:0}
+.wl::placeholder{font-family:var(--ui,inherit);font-size:14px;color:var(--muted);opacity:.65} .wl:focus{outline:0;border-color:var(--text)}
+.wl.big{min-height:9em;border:2px solid var(--line);border-radius:12px;padding:.6em .8em;margin:.4em 0 1.2em}
+.wrow{margin:-.3em 0 1.1em 2em} .wline{display:flex;gap:.6em;align-items:baseline;margin:.35em 0} .wline>span{flex:0 0 5.2em;text-align:right} .wline>div{flex:1;min-width:0}
+.lkey{display:none;margin:.35em .3em;color:var(--ok);text-indent:0} .lkey b{font-size:.8em;margin-right:.4em} .graded .lkey{display:block}
+.gap.fr{text-indent:0} .btab .wl{min-width:9em}
+@media(max-width:600px){.wrow{margin-left:0}}
+.gap{width:7.5em;max-width:100%;border:0;border-bottom:2px solid var(--line);background:transparent;color:inherit;font:inherit;text-align:center;padding:0 4px;border-radius:0;margin:0 2px} .gap:focus{outline:0;border-color:var(--text)} .graded .gap{opacity:1}
 /* =====================================================================
    GIÁ SÁCH — giao diện từ 24/12/2026
    Mỗi cuốn có 3 màu: --cloth (bìa) · --ink (chữ trên bìa, nút đậm) · --wall (nền trang).
@@ -991,7 +998,7 @@ document.addEventListener('pointerup', e => {
 });
 document.addEventListener('pointercancel', () => { if (SEL) { SEL.els.forEach(x => x.classList.remove('pv')); SEL = null; document.body.classList.remove('selecting'); } });
 // Apple Pencil trên iPad: chặn cuộn trang khi bút chạm vào chữ (ngón tay vẫn cuộn bình thường)
-const isStylus = e => S.penOn && [...e.touches].some(t => t.touchType === 'stylus');
+const isStylus = e => S.penOn && !e.target.closest('input,textarea,select,button') && [...e.touches].some(t => t.touchType === 'stylus');
 document.addEventListener('touchstart', e => { if (isStylus(e) && e.target.closest('.r')) e.preventDefault(); }, { passive: false });
 document.addEventListener('touchmove', e => { if (isStylus(e) && (e.target.closest('.r') || e.target.closest('canvas'))) e.preventDefault(); }, { passive: false });
 
@@ -1558,7 +1565,7 @@ function rerender(first){
   $('#side').innerHTML = `${navs.map(([id, n]) => `<button class="stab ${n.length > 3 ? 'sm' : ''}" data-t="${id}">${esc(n)}</button>`).join('')}<div id="sideProg"></div>`;
   let h = `<div class="chips">${navs.map(([id, n]) => `<button class="chip" data-t="${id}">${esc(n)}</button>`).join('')}</div><div class="r">`;
   if (L.exam) h += `<label class="flow"><input type="checkbox" ${LS.get('examflow', false) ? 'checked' : ''} onchange="LS.set('examflow', this.checked)"> Nghe liền mạch như thi thật (hết cụm này tự sang cụm sau)</label>`;
-  for (const s of L.sections) h += `<section class="sec" id="${s.id}">${s.blocks.map((b, i) => renderBlock(b, s.id, i)).join('')}</section>`;
+  for (const s of L.sections) h += `<section class="sec" id="${s.id}">${secBlocks(s)}</section>`;
   if (L.idioms && L.idioms.length) h += renderIdioms(L);
   h += `<div style="text-align:center;margin:30px 0">
       <button class="btn ${done[dkey]?'gh':''}" id="doneBtn">${done[dkey]?'✓ Đã học xong bài này':'Đánh dấu đã học xong'}</button>
@@ -1566,7 +1573,7 @@ function rerender(first){
       <p class="note" style="text-align:center">Trang sách: ${esc(L.pages)} · ${esc(L.answerNote||'')}</p></div>`;
   const y = scrollY;
   $('#main').innerHTML = h;
-  applySettings(); restoreAnswers(); setupCard(); setupGloss(); renderNotesPanel(); calcProgress();
+  applySettings(); restoreAnswers(); restoreFill(); setupCard(); setupGloss(); renderNotesPanel(); calcProgress();
   $('#bar').hidden = !$$('.r p[data-say]').length; $('#bar').classList.add('mini');
   $('#barSp').textContent = S.rate + '×';
   $('#doneBtn').onclick = () => { const d = LS.get('done', {}); d[dkey] = !d[dkey]; LS.set('done', d); rerender(); renderDrawer(); };
@@ -1587,6 +1594,78 @@ const LET = 'ABCDEFGHIJKLMNOPQRST', NUMC = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫
 const expHtml = (b, K) => b.exp ? `<details class="key"><summary>题解</summary><div class="zh">${zh(b.exp, K + '.e')}</div></details>` : '';
 /* câu mà Claude nghĩ khác đáp án sách (hoặc sách không có đáp án: my.no) — chỉ hiện sau khi chấm; điểm vẫn tính theo sách */
 const myHtml = b => b.my ? `<div class="myans" hidden>${b.my.no ? 'Sách không có đáp án' : 'Đáp án sách: <b>' + esc(b.ans) + '</b>'} · Claude nghĩ: <b>${esc(b.my.a)}</b><div>${esc(b.my.why)}</div></div>` : '';
+/* ===== Chỗ làm bài gõ trực tiếp =====
+   ＿＿＿ trong bài tập → ô gõ ngay trong câu; câu viết lại / đặt câu / trả lời → dòng viết bên dưới.
+   Lưu riêng trong fill_<sách>/<bài>: { "<phần>-<khối>.<thứ tự>": chữ đã gõ }. Không chấm điểm, chỉ để so với đáp án. */
+const fillKey = () => 'fill_' + CUR.book + '/' + CUR.id;
+const HSK6 = b => /^hsk6[ab]$/.test(b);
+const GAPBOOK = /^(hsk6a|hsk6b|dingshi|chengyu|cc1|cc2)$/;   // sách khác: chỗ trống đã có câu chọn A–D bên dưới
+const RE_TASK = /练一练|做一做|改写|完成|写出|造句|回答|修改|请|将下|把下|给下|为括号/;
+const RE_NUM = /^\s*([（(]?\d+[）).、]|[①-⑩]|[?？0]\S)/;
+function isTask(book, nav, head){
+  if (HSK6(book)) return RE_TASK.test(head);
+  if (book === 'thoidai2') return /课前讨论/.test(head);
+  if (book === 'dingshi') return /课前思考/.test(head);
+  if (book === 'huati') return /讨论/.test(head) && nav === '口语';
+  return /^c[cg]\d/.test(book) && (/修辞|语法/.test(nav) && head.trim() === '练习' || /思考题|表达训练/.test(head));
+}
+/* nhóm bài viết / nói tự do → một khung viết lớn ở cuối nhóm */
+function isEssay(book, lesson, nav, head){
+  if (book === 'dingshi') return /lx$/.test(lesson);
+  if (book === 'huati') return nav === '口语' && /辩论|演讲|讨论/.test(head);
+  return /^c[cg]\d/.test(book) && /写作训练/.test(head);
+}
+const wl = (k, ph = 'Viết vào đây…', cls = '') => `<textarea class="wl ${cls}" rows="1" data-f="${k}" placeholder="${ph}" aria-label="${ph}" oninput="saveFill(this)"></textarea>`;
+const lkey = t => t ? `<div class="lkey zh"><b>答案</b> ${esc(t)}</div>` : '';
+function secBlocks(s){
+  let task = false, copy = false, hold = '', at = 0, real = true; const all = s.blocks;   // đang trong nhóm bài cần viết · đang trong bài 模仿造句
+  const one = (b, i) => {
+    if (b.t === 'grp') return b.blocks.map((x, j) => one(x, i + 'g' + j)).join('');
+    const book = CUR.book, hsk = HSK6(book), prac = hsk && s.nav === '练习', K = `${s.id}-${i}`;
+    if (prac && (/^h[34]$/.test(b.t) ? !/^[①-⑩]/.test(b.text) : /^(请|将下|把下|给下)/.test(b.text || ''))) { if (/用所给|造句/.test(b.text)) real = true; else if (/简述|运用|^请|^将下|^把下|^给下|为括号/.test(b.text)) real = false; }
+    if (prac && !real && b.text && /＿/.test(b.text)) b = Object.assign({}, b, { text: b.text.replace(/＿+/g, /^[①-⑩]/.test(b.text) ? '' : '　') });   // chỗ trống giả do quét sách
+    const t = b.text || '';
+    if (['h2', 'h3', 'h4', 'inst'].includes(b.t) || (prac && b.t === 'p' && /^(请|将下|把下|给下)/.test(t))) {
+      if (!(prac && b.t === 'h4' && /^[①-⑩]/.test(t))) { task = isTask(book, s.nav, t); copy = prac && /模仿造句/.test(t); }
+      const h = renderBlock(b, s.id, i);
+      return /简述课文主要内容/.test(t) && prac ? h + wl(K + '.L', 'Kể lại nội dung chính của bài…', 'big') : gaps(h, K, b.t);
+    }
+    if (b.t === 'table' && prac && task) return renderBlock(b, s.id, i).replace(/<\/td><\/tr>/g, (() => { let n = 0; return () => `${wl(K + '.r' + n++)}</td></tr>`; })());
+    if (b.t !== 'p' && b.t !== 'p0' && b.t !== 'ul') return gaps(renderBlock(b, s.id, i), K, b.t);
+    let h = renderBlock(copy && /＿/.test(t) && !/[。？！…”]$/.test(t.trim()) ? Object.assign({}, b, { text: t.replace(/＿+$/, '') + '＿＿＿' }) : b, s.id, i);
+    const has = /＿|_{2,}/.test(h);
+    h = gaps(h, K, b.t);
+    if (b.w === 0) return h;
+    if (b.t === 'ul') return task ? h.replace(/<\/li>/g, (() => { let n = 0; return () => wl(K + '.u' + n++) + '</li>'; })()) : h;
+    if (b.a) return `${h}<div class="wrow">${wl(K + '.L')}${lkey(b.a)}</div>`;
+    const item = RE_NUM.test(t) || /？$/.test(t) || (prac && /^(论点|例证|总说|分说|正确顺序|排序)：$/.test(t.trim()));
+    if (/^(论点|例证|总说|分说|正确顺序|排序)：$/.test(t.trim()) && prac) return h + `<div class="wrow">${wl(K + '.L')}</div>`;
+    if (task && !has && !copy) { const w = `<div class="wrow">${wl(K + '.L')}</div>`;
+      if (hold && /^[AB]：/.test(t)) { const nx = all[at + 1]; if (nx && /^[AB]：/.test(nx.text || '')) return h; const k = hold; hold = ''; return h + w.replace(K + '.L', k); }   // câu dạng hội thoại A/B: dòng viết đặt sau lời thoại cuối
+      if (item) { if (/^[（(]?\d+[）).]\s*A：/.test(t) && /^B：/.test((all[at + 1] || {}).text || '')) { hold = K + '.L'; return h; } return h + w; }
+      if (hsk && !prac) task = false; }
+    return h;
+  };
+  let essay = '', n = 0, out = '';
+  const flush = () => { if (essay && n) out += wl(essay, 'Viết bài / dàn ý vào đây…', 'big'); essay = ''; n = 0; };
+  s.blocks.forEach((b, i) => { at = i;
+    if (['h2', 'h3', 'h4'].includes(b.t)) { flush(); if (isEssay(CUR.book, CUR.id, s.nav, b.text)) essay = `${s.id}-${i}.E`; } else if (['open1', 'open'].includes(b.t)) essay = ''; else n++;
+    out += one(b, i); });
+  flush(); return out;
+}
+/* đổi ＿＿＿ thành ô gõ */
+function gaps(h, K, t){
+  if (!GAPBOOK.test(CUR.book) || !['p', 'p0', 'ul', 'h4', 'inst'].includes(t) || K.startsWith('s-kewen')) return h;
+  let n = 0; return h.replace(/＿+|_{2,}/g, () => `<input class="gap fr" data-f="${K}.${n++}" aria-label="chỗ trống" autocomplete="off" autocapitalize="off" oninput="saveFill(this)">`);
+}
+function fitFill(x){
+  if (x.tagName === 'TEXTAREA') { x.style.height = 'auto'; x.style.height = x.scrollHeight + 2 + 'px'; }
+  else { const n = [...x.value].reduce((a, c) => a + (c > '\u2e7f' ? 1 : .6), 0); x.style.width = n > 5.5 ? `min(100%, ${n + 1.5}em)` : ''; }
+  x.classList.toggle('has', !!x.value);
+}
+function saveFill(x){ const o = LS.get(fillKey(), {}); if (x.value) o[x.dataset.f] = x.value; else delete o[x.dataset.f]; LS.set(fillKey(), o); fitFill(x); }
+function restoreFill(){ const o = LS.get(fillKey(), {}); $$('[data-f]').forEach(x => { x.value = o[x.dataset.f] || ''; if (x.value) fitFill(x); }); }
+addEventListener('resize', () => $$('textarea.wl.has').forEach(fitFill));
 function renderBlock(b, sid, i){
   const K = `${sid}-${i}`;
   switch (b.t) {
@@ -1597,6 +1676,10 @@ function renderBlock(b, sid, i){
     case 'h3': return `<h3>${zh(b.text, K)}</h3>`;
     case 'h4': return `<h4>${zh(b.text, K)}</h4>`;
     case 'p':  return sid === 's-kewen' ? `<p data-say="${esc(plain(b.text).replace(/\[\d{1,2}\]|[①-⑩]/g, ''))}"${CUR.hasAudio ? ` data-au="audio/${CUR.book}/${CUR.id}/${K}.mp3"` : ''}>${zh(b.text, K)}</p>` : `<p>${zh(b.text, K)}</p>`;
+    case 'nil': return '';
+    case 'grp': return b.blocks.map((x, j) => renderBlock(x, sid, i + 'g' + j)).join('');
+    case 'area': return wl(K + '.A', 'Viết bài vào đây…', 'big');
+    case 'lines': return b.items.map(([w, a], j) => `<div class="wline"><span class="zh">${zh(w, K + '.' + j)}</span><div>${wl(K + '.' + j)}${lkey(a)}</div></div>`).join('');
     case 'src': return `<div class="src">${esc(b.text)}</div>`;
     case 'table': return `<div class="tblwrap"><table class="btab">${b.rows.map((r, j) => `<tr>${r.map((c, k) => `<td>${zh(c, K + '.' + j + '.' + k)}</td>`).join('')}</tr>`).join('')}</table></div>`;
     case 'cmp': { const n = Math.max(...b.rows.map(r => r.length));   // bảng so sánh từ gần nghĩa: hàng "同" gộp ô
@@ -1655,7 +1738,8 @@ function renderBlock(b, sid, i){
         <div class="stem">${j+1}. ${zh(x, K+'.'+j)}</div>
         <textarea placeholder="Viết câu trả lời bằng tiếng Trung…" oninput="saveAns(this);cnt(this)"></textarea><div class="cnt">0 字</div>
         <div class="note">Sách: đáp án（略）. Dán câu trả lời vào chat để Claude chữa.</div></div>`).join('');
-    case 'optlist': return `<div class="optlist${b.items.every(x => x.length <= 9) ? ' wbank' : ''}">${b.items.map((x,j) => `<div><b>${b.num ? NUMC[j] : LET[j] + '.'}</b>${zh(x, K+'.'+j)}</div>`).join('')}</div>`;
+    case 'optlist': if (b.bank) return `<div class="optlist wbank">${b.items.map((x, j) => `<div>${zh(x, K + '.' + j)}</div>`).join('')}</div>`;
+      return `<div class="optlist${b.items.every(x => x.length <= 9) ? ' wbank' : ''}">${b.items.map((x,j) => `<div><b>${b.num ? NUMC[j] : LET[j] + '.'}</b>${zh(x, K+'.'+j)}</div>`).join('')}</div>`;
     case 'pick': {
       const opts = findOptList(b.opts);
       // có b.stem: câu có chỗ trống, chọn từ trong ngân hàng từ phía trên (bài ôn tập 时代)
@@ -1821,7 +1905,8 @@ function gradeSecs(ids){
 function redoSec(sid){
   if (!confirm(`Xoá bài làm phần ${secName(sid)} để làm lại?`)) return;
   const a = ansGet(); document.getElementById(sid).querySelectorAll('.q').forEach(q => { delete a[q.dataset.q]; if (a._ok) delete a._ok[q.dataset.q]; });
-  if (a._g) delete a._g[sid]; LS.set(ansKey(), a); rerender();
+  if (a._g) delete a._g[sid]; LS.set(ansKey(), a);
+  const f = LS.get(fillKey(), {}); Object.keys(f).forEach(k => { if (k.startsWith(sid + '-')) delete f[k]; }); LS.set(fillKey(), f); rerender();
 }
 function findOptList(id){ for (const s of CUR.sections) for (const b of s.blocks) if (b.t === 'optlist' && b.id === id) return b.items; return []; }
 function renderIdioms(L){
